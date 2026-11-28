@@ -12,3 +12,4 @@
 - [x] Email intake Phase 1: hospital-scoped message, exact-match, proposed-event and private attachment foundation; verified isolation and confirmation guards
 - [x] Email intake: on-demand mailbox reading into Email Review with exact matching and staff confirm/reject
 - [ ] Email intake later: attachments, confirmed claim updates, automation after verification
+- [x] Voice Action Plans: claim and TPA/insurer recovery reports, read aloud, print/PDF

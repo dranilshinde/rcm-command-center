@@ -22,3 +22,4 @@
 - Email intake stores immutable hospital-bound messages, exact-number candidates, pending proposals and private attachment locators; RLS uses hospital-specific claim permissions, reviews stamp the authenticated staff member, and Phase 1 never applies claim changes.
 - Incoming emails retain a validated historical connection UUID without a foreign key to credentials so hospital mailbox disconnection does not delete or block email history.
 - Mailbox intake runs on demand by the hospital admin (no polling), stores messages via the service role, and writes exact-number matches plus one pending review item per matched claim; reviews go through the user's own RLS session.
+- Action plans/voice answers are built deterministically from claim rows in src/lib/action-plan-domain.ts (no LLM); browser speech APIs handle voice so figures are never invented.

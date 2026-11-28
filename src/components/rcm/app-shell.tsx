@@ -5,6 +5,7 @@ import {
   Activity, Bell, Building2, ClipboardList, Database, FileStack, Gauge, HeartPulse,
   Landmark, LayoutGrid, LineChart, ListChecks, LogOut, Network, Receipt, ScrollText,
   Lock, Mail, Search, Settings, ShieldCheck, Users, Wallet,
+  Mic,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +40,7 @@ const NAV: NavSection[] = [
       { label: "Settlements", to: "/settlements", icon: Receipt },
       { label: "Reconciliation", to: "/reconciliation", icon: Landmark },
       { label: "Denials & Recovery", to: "/denials", icon: ShieldCheck },
+      { label: "Action Plans", to: "/action-plans", icon: Mic },
     ],
   },
   {

@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedActionPlansRouteImport } from './routes/_authenticated/action-plans'
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
 import { Route as AuthenticatedArRouteImport } from './routes/_authenticated/ar'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
@@ -59,6 +60,12 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedActionPlansRoute =
+  AuthenticatedActionPlansRouteImport.update({
+    id: '/action-plans',
+    path: '/action-plans',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdmissionsRoute = AuthenticatedAdmissionsRouteImport.update({
   id: '/admissions',
   path: '/admissions',
@@ -236,6 +243,7 @@ const AuthenticatedPayersKindPayerIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/action-plans': typeof AuthenticatedActionPlansRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
@@ -272,6 +280,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/action-plans': typeof AuthenticatedActionPlansRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
@@ -310,6 +319,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/action-plans': typeof AuthenticatedActionPlansRoute
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/ar': typeof AuthenticatedArRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
@@ -348,6 +358,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/action-plans'
     | '/admissions'
     | '/ar'
     | '/audit'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/action-plans'
     | '/admissions'
     | '/ar'
     | '/audit'
@@ -421,6 +433,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/action-plans'
     | '/_authenticated/admissions'
     | '/_authenticated/ar'
     | '/_authenticated/audit'
@@ -484,6 +497,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/action-plans': {
+      id: '/_authenticated/action-plans'
+      path: '/action-plans'
+      fullPath: '/action-plans'
+      preLoaderRoute: typeof AuthenticatedActionPlansRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admissions': {
       id: '/_authenticated/admissions'
@@ -724,6 +744,7 @@ const AuthenticatedPayersRouteWithChildren =
   AuthenticatedPayersRoute._addFileChildren(AuthenticatedPayersRouteChildren)
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedActionPlansRoute: typeof AuthenticatedActionPlansRoute
   AuthenticatedAdmissionsRoute: typeof AuthenticatedAdmissionsRoute
   AuthenticatedArRoute: typeof AuthenticatedArRoute
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
@@ -757,6 +778,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedActionPlansRoute: AuthenticatedActionPlansRoute,
   AuthenticatedAdmissionsRoute: AuthenticatedAdmissionsRoute,
   AuthenticatedArRoute: AuthenticatedArRoute,
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
