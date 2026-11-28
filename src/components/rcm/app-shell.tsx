@@ -27,6 +27,7 @@ const NAV: NavSection[] = [
       { label: "Patients", to: "/patients", icon: Users },
       { label: "Import Claims", to: "/imports", icon: Database },
       { label: "Payer Queries", to: "/queries", icon: HeartPulse },
+      { label: "Email Review", to: "/email-review", icon: Mail },
       { label: "Payer Follow-ups", to: "/followups", icon: Activity },
       { label: "Escalations", to: "/escalations", icon: Bell },
     ],

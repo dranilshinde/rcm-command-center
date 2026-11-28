@@ -10,4 +10,5 @@
 - [x] Email intake: hospital admin connection options + secure hospital-scoped OAuth storage
 - [ ] Email intake: activate separate hospital-authorised Gmail and Outlook connections (waiting for provider client setup)
 - [x] Email intake Phase 1: hospital-scoped message, exact-match, proposed-event and private attachment foundation; verified isolation and confirmation guards
-- [ ] Email intake later phases: mailbox ingestion, review screen and confirmed claim updates; automation after verification
+- [x] Email intake: on-demand mailbox reading into Email Review with exact matching and staff confirm/reject
+- [ ] Email intake later: attachments, confirmed claim updates, automation after verification

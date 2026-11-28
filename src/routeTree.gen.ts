@@ -17,6 +17,7 @@ import { Route as AuthenticatedArRouteImport } from './routes/_authenticated/ar'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDenialsRouteImport } from './routes/_authenticated/denials'
+import { Route as AuthenticatedEmailReviewRouteImport } from './routes/_authenticated/email-review'
 import { Route as AuthenticatedEscalationsRouteImport } from './routes/_authenticated/escalations'
 import { Route as AuthenticatedFollowupsRouteImport } from './routes/_authenticated/followups'
 import { Route as AuthenticatedHospitalGroupsRouteImport } from './routes/_authenticated/hospital-groups'
@@ -83,6 +84,12 @@ const AuthenticatedDenialsRoute = AuthenticatedDenialsRouteImport.update({
   path: '/denials',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEmailReviewRoute =
+  AuthenticatedEmailReviewRouteImport.update({
+    id: '/email-review',
+    path: '/email-review',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEscalationsRoute =
   AuthenticatedEscalationsRouteImport.update({
     id: '/escalations',
@@ -234,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/denials': typeof AuthenticatedDenialsRoute
+  '/email-review': typeof AuthenticatedEmailReviewRoute
   '/escalations': typeof AuthenticatedEscalationsRoute
   '/followups': typeof AuthenticatedFollowupsRoute
   '/hospital-groups': typeof AuthenticatedHospitalGroupsRoute
@@ -269,6 +277,7 @@ export interface FileRoutesByTo {
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/denials': typeof AuthenticatedDenialsRoute
+  '/email-review': typeof AuthenticatedEmailReviewRoute
   '/escalations': typeof AuthenticatedEscalationsRoute
   '/followups': typeof AuthenticatedFollowupsRoute
   '/hospital-groups': typeof AuthenticatedHospitalGroupsRoute
@@ -306,6 +315,7 @@ export interface FileRoutesById {
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/denials': typeof AuthenticatedDenialsRoute
+  '/_authenticated/email-review': typeof AuthenticatedEmailReviewRoute
   '/_authenticated/escalations': typeof AuthenticatedEscalationsRoute
   '/_authenticated/followups': typeof AuthenticatedFollowupsRoute
   '/_authenticated/hospital-groups': typeof AuthenticatedHospitalGroupsRoute
@@ -343,6 +353,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/dashboard'
     | '/denials'
+    | '/email-review'
     | '/escalations'
     | '/followups'
     | '/hospital-groups'
@@ -378,6 +389,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/dashboard'
     | '/denials'
+    | '/email-review'
     | '/escalations'
     | '/followups'
     | '/hospital-groups'
@@ -414,6 +426,7 @@ export interface FileRouteTypes {
     | '/_authenticated/audit'
     | '/_authenticated/dashboard'
     | '/_authenticated/denials'
+    | '/_authenticated/email-review'
     | '/_authenticated/escalations'
     | '/_authenticated/followups'
     | '/_authenticated/hospital-groups'
@@ -505,6 +518,13 @@ declare module '@tanstack/react-router' {
       path: '/denials'
       fullPath: '/denials'
       preLoaderRoute: typeof AuthenticatedDenialsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/email-review': {
+      id: '/_authenticated/email-review'
+      path: '/email-review'
+      fullPath: '/email-review'
+      preLoaderRoute: typeof AuthenticatedEmailReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/escalations': {
@@ -709,6 +729,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDenialsRoute: typeof AuthenticatedDenialsRoute
+  AuthenticatedEmailReviewRoute: typeof AuthenticatedEmailReviewRoute
   AuthenticatedEscalationsRoute: typeof AuthenticatedEscalationsRoute
   AuthenticatedFollowupsRoute: typeof AuthenticatedFollowupsRoute
   AuthenticatedHospitalGroupsRoute: typeof AuthenticatedHospitalGroupsRoute
@@ -741,6 +762,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDenialsRoute: AuthenticatedDenialsRoute,
+  AuthenticatedEmailReviewRoute: AuthenticatedEmailReviewRoute,
   AuthenticatedEscalationsRoute: AuthenticatedEscalationsRoute,
   AuthenticatedFollowupsRoute: AuthenticatedFollowupsRoute,
   AuthenticatedHospitalGroupsRoute: AuthenticatedHospitalGroupsRoute,

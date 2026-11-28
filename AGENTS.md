@@ -21,3 +21,4 @@
 - Mailbox consent completes through a public no-write return page and an authenticated, expiring, single-use hospital-bound intent; only the signed-in opener exchanges and stores credentials.
 - Email intake stores immutable hospital-bound messages, exact-number candidates, pending proposals and private attachment locators; RLS uses hospital-specific claim permissions, reviews stamp the authenticated staff member, and Phase 1 never applies claim changes.
 - Incoming emails retain a validated historical connection UUID without a foreign key to credentials so hospital mailbox disconnection does not delete or block email history.
+- Mailbox intake runs on demand by the hospital admin (no polling), stores messages via the service role, and writes exact-number matches plus one pending review item per matched claim; reviews go through the user's own RLS session.

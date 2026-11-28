@@ -10,6 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { hospitalMailboxesQuery } from "@/lib/mailbox-queries";
 import { MAILBOX_PROVIDERS, mailboxProvider, type MailboxProvider } from "@/lib/mailbox-domain";
 import { startMailboxConnection, completeMailboxConnection, verifyMailboxConnection, disconnectMailboxConnection } from "@/lib/mailboxes.functions";
+import { checkMailboxNow } from "@/lib/email-review.functions";
 
 const completionMessage = z.object({
   type: z.enum(["mailboxOAuthComplete", "mailboxOAuthFailed"]),
@@ -49,6 +50,7 @@ export function HospitalMailboxes({ hospitalId, hospitalName }: { hospitalId: st
   const complete = useServerFn(completeMailboxConnection);
   const verify = useServerFn(verifyMailboxConnection);
   const disconnect = useServerFn(disconnectMailboxConnection);
+  const check = useServerFn(checkMailboxNow);
   const [busy, setBusy] = useState<MailboxProvider | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const cancelConsent = useRef<(() => void) | null>(null);
@@ -73,10 +75,14 @@ export function HospitalMailboxes({ hospitalId, hospitalName }: { hospitalId: st
     } finally { cancelConsent.current = null; setBusy(null); }
   }
 
-  async function run(provider: MailboxProvider, action: "verify" | "disconnect") {
+  async function run(provider: MailboxProvider, action: "verify" | "disconnect" | "check") {
     setBusy(provider); setConfirmation(null);
     try {
-      if (action === "verify") {
+      if (action === "check") {
+        const r = await check({ data: { hospitalId, provider } });
+        const msg = `Checked ${r.checked} emails · ${r.stored} new in Email Review · ${r.matched} matched to a claim${r.more ? " · press again for more" : ""}.`;
+        setConfirmation(msg); toast.success(msg);
+      } else if (action === "verify") {
         const result = await verify({ data: { hospitalId, provider } });
         if (result.reconnectRequired) toast.error("Mailbox access needs to be renewed. Reconnect the authorising administrator's account.");
         else { setConfirmation("Mailbox access verified."); toast.success("Mailbox access verified."); }
@@ -116,11 +122,11 @@ export function HospitalMailboxes({ hospitalId, hospitalName }: { hospitalId: st
           <div className="my-5 min-h-16 text-sm"><p className="break-all font-medium">{connection?.email ?? "No hospital mailbox connected"}</p><p className="mt-2 text-xs text-muted-foreground">{connection?.verifiedAt ? `Verified ${new Date(connection.verifiedAt).toLocaleString("en-IN")}` : ready ? "Ready — press Connect and sign in" : "Will be available soon"}</p></div>
           <div className="mt-auto flex flex-wrap items-center gap-2">
             {(!connection || connection.canReconnect) ? <Button size="sm" onClick={() => void connect(provider)} disabled={!ready || busy !== null}>{working ? <LoaderCircle className="animate-spin" /> : <Link2 />}{connection ? "Reconnect" : `Connect ${provider === "google_mail" ? "Gmail" : "Outlook"}`}</Button> : <span className="text-xs text-muted-foreground">The authorising administrator must reconnect this mailbox.</span>}
-            {connection ? <><Button variant="outline" size="sm" onClick={() => void run(provider, "verify")} disabled={!ready || busy !== null}><RefreshCw />Verify access</Button><AlertDialog><AlertDialogTrigger asChild><Button variant="ghost" size="sm" disabled={!ready || busy !== null}><Unplug />Disconnect</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Disconnect this hospital mailbox?</AlertDialogTitle><AlertDialogDescription>RCM Buddy will revoke its connection to {connection.email}. Claims and existing records will not be changed.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep connected</AlertDialogCancel><AlertDialogAction onClick={() => void run(provider, "disconnect")}>Disconnect</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></> : null}
+            {connection ? <><Button size="sm" variant="secondary" onClick={() => void run(provider, "check")} disabled={!ready || busy !== null || reconnect}><Mail />Check for new emails</Button><Button variant="outline" size="sm" onClick={() => void run(provider, "verify")} disabled={!ready || busy !== null}><RefreshCw />Verify access</Button><AlertDialog><AlertDialogTrigger asChild><Button variant="ghost" size="sm" disabled={!ready || busy !== null}><Unplug />Disconnect</Button></AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Disconnect this hospital mailbox?</AlertDialogTitle><AlertDialogDescription>RCM Buddy will revoke its connection to {connection.email}. Claims and existing records will not be changed.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep connected</AlertDialogCancel><AlertDialogAction onClick={() => void run(provider, "disconnect")}>Disconnect</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></> : null}
           </div>
         </article>;
       })}
     </div>
-    <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><span>Mailbox passwords and connection keys are not shown or shared.</span><span>Email reading &amp; claim updates · Later phase</span></div>
+    <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><span>Mailbox passwords and connection keys are not shown or shared.</span><span>New emails go to Email Review for staff to confirm · Automatic claim updates · Later phase</span></div>
   </section>;
 }
