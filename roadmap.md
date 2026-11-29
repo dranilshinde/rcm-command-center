@@ -13,3 +13,4 @@
 - [x] Email intake: on-demand mailbox reading into Email Review with exact matching and staff confirm/reject
 - [ ] Email intake later: attachments, confirmed claim updates, automation after verification
 - [x] Voice Action Plans: claim and TPA/insurer recovery reports, read aloud, print/PDF
+- [x] Claim Recovery Advisor: explainable risk indicators, chase priority, evidence-based appeal drafts; signed-in draft save/readback, unchanged money and mobile layout verified

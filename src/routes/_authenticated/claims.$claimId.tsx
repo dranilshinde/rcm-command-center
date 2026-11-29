@@ -16,15 +16,18 @@ import { addClaimNote, assignClaims, recordPayment, runClaimAction, updateClaimD
 import { ACTIONS, CLAIM_STATUS_LABEL, QUERY_CATEGORIES, inr, type ClaimAction } from "@/lib/claims-domain";
 import { LogFollowupDialog, OUTCOME_LABEL } from "@/components/rcm/followup-dialog";
 import { assigneesQuery, claimDetailQuery } from "@/lib/claims-queries";
+import { ClaimAdvisor } from "@/components/rcm/claim-advisor";
 
 export const Route = createFileRoute("/_authenticated/claims/$claimId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(claimDetailQuery(params.claimId)),
   head: () => ({
     meta: [
       { title: "Claim detail — RCM Buddy" },
-      { name: "description", content: "Claim timeline, money, readiness and next actions." },
+      { name: "description", content: "Review claim risk, recovery priorities, appeal evidence, money and the activity timeline." },
       { property: "og:title", content: "Claim detail — RCM Buddy" },
-      { property: "og:description", content: "Claim timeline, money, readiness and next actions." },
+      { property: "og:description", content: "Review claim risk, recovery priorities, appeal evidence, money and the activity timeline." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: ClaimPage,
@@ -68,6 +71,8 @@ function ClaimPage() {
         <Button size="sm" variant="ghost" onClick={() => setEditOpen(true)}>Edit details</Button>
         <AssignControl claimId={c.id} hospitalId={c.hospital_id} current={c.profiles?.id ?? null} />
       </div>
+
+      <ClaimAdvisor key={c.id} claim={c} queries={data.queries} tasks={data.tasks} followups={data.followups} history={data.history} payer={a.tpas?.name ?? a.insurers?.name ?? "Payer claims review team"} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

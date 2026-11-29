@@ -23,3 +23,4 @@
 - Incoming emails retain a validated historical connection UUID without a foreign key to credentials so hospital mailbox disconnection does not delete or block email history.
 - Mailbox intake runs on demand by the hospital admin (no polling), stores messages via the service role, and writes exact-number matches plus one pending review item per matched claim; reviews go through the user's own RLS session.
 - Action plans/voice answers are built deterministically from claim rows in src/lib/action-plan-domain.ts (no LLM); browser speech APIs handle voice so figures are never invented.
+- Claim recovery advice uses a pure, tested operational-risk engine over the existing authorised claim detail data; scores are never denial probabilities, appeal guidance never invents policy clauses, and drafts save through existing audited claim notes without financial or status changes.

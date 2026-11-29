@@ -12,6 +12,8 @@ export const Route = createFileRoute("/")({
           "Run insurance claims, payers, AR and RCM teams across hospital groups, hospitals and branches from a single command centre built for Indian hospitals.",
       },
       { property: "og:title", content: "RCM Buddy — Multi-Hospital Revenue Cycle Operating System" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Claims, payers, AR, denials and team operations for hospital groups in India.",
