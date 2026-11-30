@@ -41,6 +41,7 @@ const NAV: NavSection[] = [
       { label: "Reconciliation", to: "/reconciliation", icon: Landmark },
       { label: "Denials & Recovery", to: "/denials", icon: ShieldCheck },
       { label: "Action Plans", to: "/action-plans", icon: Mic },
+      { label: "CXO Payer Dossier", to: "/payer-dossier", icon: ClipboardList },
     ],
   },
   {
@@ -90,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex print:hidden">
         <div className="flex h-14 items-center gap-2 border-b border-sidebar-border px-4">
           <img src={logo.url} alt="RCM Buddy" className="h-11 w-11 object-contain" />
           <div className="leading-tight">
@@ -184,7 +185,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdropblur">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-surface/95 px-4 backdropblur print:hidden">
           <Link to="/dashboard" className="flex items-center gap-2 lg:hidden">
             <img src={logo.url} alt="RCM Buddy" className="h-8 w-8 object-contain" />
           </Link>

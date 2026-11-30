@@ -24,3 +24,4 @@
 - Mailbox intake runs on demand by the hospital admin (no polling), stores messages via the service role, and writes exact-number matches plus one pending review item per matched claim; reviews go through the user's own RLS session.
 - Action plans/voice answers are built deterministically from claim rows in src/lib/action-plan-domain.ts (no LLM); browser speech APIs handle voice so figures are never invented.
 - Claim recovery advice uses a pure, tested operational-risk engine over the existing authorised claim detail data; scores are never denial probabilities, appeal guidance never invents policy clauses, and drafts save through existing audited claim notes without financial or status changes.
+- Payer dossiers are read-only claim-date cohorts computed by a tested pure engine from fully paginated hospital-scoped RLS reads; cash, TDS, outstanding and recovery records remain separate, and missing tariff/date evidence is explicit to prevent misleading negotiations.

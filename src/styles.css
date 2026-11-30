@@ -165,3 +165,12 @@
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body:has(.payer-dossier) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .payer-dossier tr, .payer-dossier li { break-inside: avoid; }
+  .payer-dossier h3 { break-after: avoid; }
+  .payer-dossier table { font-size: 10px; }
+  .payer-dossier .overflow-x-auto { overflow: visible; }
+}
