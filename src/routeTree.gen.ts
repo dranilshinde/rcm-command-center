@@ -28,6 +28,7 @@ import { Route as AuthenticatedMasterDataRouteImport } from './routes/_authentic
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
+import { Route as AuthenticatedPayerDossierRouteImport } from './routes/_authenticated/payer-dossier'
 import { Route as AuthenticatedPayersRouteImport } from './routes/_authenticated/payers'
 import { Route as AuthenticatedQueriesRouteImport } from './routes/_authenticated/queries'
 import { Route as AuthenticatedReconciliationRouteImport } from './routes/_authenticated/reconciliation'
@@ -146,6 +147,12 @@ const AuthenticatedPatientsRoute = AuthenticatedPatientsRouteImport.update({
   path: '/patients',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPayerDossierRoute =
+  AuthenticatedPayerDossierRouteImport.update({
+    id: '/payer-dossier',
+    path: '/payer-dossier',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPayersRoute = AuthenticatedPayersRouteImport.update({
   id: '/payers',
   path: '/payers',
@@ -259,6 +266,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/patients': typeof AuthenticatedPatientsRoute
+  '/payer-dossier': typeof AuthenticatedPayerDossierRoute
   '/payers': typeof AuthenticatedPayersRouteWithChildren
   '/queries': typeof AuthenticatedQueriesRoute
   '/reconciliation': typeof AuthenticatedReconciliationRoute
@@ -296,6 +304,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/patients': typeof AuthenticatedPatientsRoute
+  '/payer-dossier': typeof AuthenticatedPayerDossierRoute
   '/payers': typeof AuthenticatedPayersRouteWithChildren
   '/queries': typeof AuthenticatedQueriesRoute
   '/reconciliation': typeof AuthenticatedReconciliationRoute
@@ -335,6 +344,7 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
+  '/_authenticated/payer-dossier': typeof AuthenticatedPayerDossierRoute
   '/_authenticated/payers': typeof AuthenticatedPayersRouteWithChildren
   '/_authenticated/queries': typeof AuthenticatedQueriesRoute
   '/_authenticated/reconciliation': typeof AuthenticatedReconciliationRoute
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/patients'
+    | '/payer-dossier'
     | '/payers'
     | '/queries'
     | '/reconciliation'
@@ -411,6 +422,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/patients'
+    | '/payer-dossier'
     | '/payers'
     | '/queries'
     | '/reconciliation'
@@ -449,6 +461,7 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/patients'
+    | '/_authenticated/payer-dossier'
     | '/_authenticated/payers'
     | '/_authenticated/queries'
     | '/_authenticated/reconciliation'
@@ -610,6 +623,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPatientsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/payer-dossier': {
+      id: '/_authenticated/payer-dossier'
+      path: '/payer-dossier'
+      fullPath: '/payer-dossier'
+      preLoaderRoute: typeof AuthenticatedPayerDossierRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/payers': {
       id: '/_authenticated/payers'
       path: '/payers'
@@ -760,6 +780,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
+  AuthenticatedPayerDossierRoute: typeof AuthenticatedPayerDossierRoute
   AuthenticatedPayersRoute: typeof AuthenticatedPayersRouteWithChildren
   AuthenticatedQueriesRoute: typeof AuthenticatedQueriesRoute
   AuthenticatedReconciliationRoute: typeof AuthenticatedReconciliationRoute
@@ -794,6 +815,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
+  AuthenticatedPayerDossierRoute: AuthenticatedPayerDossierRoute,
   AuthenticatedPayersRoute: AuthenticatedPayersRouteWithChildren,
   AuthenticatedQueriesRoute: AuthenticatedQueriesRoute,
   AuthenticatedReconciliationRoute: AuthenticatedReconciliationRoute,
