@@ -16,6 +16,7 @@ import { inr } from "@/lib/claims-domain";
 import { hospitalsQuery } from "@/lib/queries";
 import { importReceipts, listReceipts, matchCandidates, matchReceipt, runAutoMatch, setReceiptStatus } from "@/lib/revenue.functions";
 import { cn } from "@/lib/utils";
+import { SplitReceiptDialog } from "@/components/rcm/split-receipt-dialog";
 
 const receiptsQuery = (p: { status?: string | undefined; page: number }) =>
   queryOptions({ queryKey: ["receipts", p], queryFn: () => listReceipts({ data: p }) });
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/reconciliation")({
   component: Reconciliation,
 });
 
-const LABEL: Record<string, string> = { unmatched: "Unmatched", matched: "Matched", partially_matched: "Partly matched", short_paid: "Short paid", overpaid: "Overpaid", duplicate: "Duplicate" };
+const LABEL: Record<string, string> = { unmatched: "Unmatched", matched: "Matched", partially_matched: "Partly matched (split)", short_paid: "Short paid", overpaid: "Overpaid", duplicate: "Duplicate" };
 const CHIP: Record<string, string> = { unmatched: "open", matched: "completed", partially_matched: "in_progress", short_paid: "short_paid", overpaid: "high", duplicate: "cancelled" };
 
 function Reconciliation() {
@@ -58,7 +59,7 @@ function Reconciliation() {
       </div>
       <Tabs value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
         <TabsList>
-          {["unmatched", "matched", "short_paid", "overpaid", "duplicate", "all"].map((k) => <TabsTrigger key={k} value={k}>{k === "all" ? "All" : LABEL[k]}</TabsTrigger>)}
+          {["unmatched", "matched", "partially_matched", "short_paid", "overpaid", "duplicate", "all"].map((k) => <TabsTrigger key={k} value={k}>{k === "all" ? "All" : LABEL[k]}</TabsTrigger>)}
         </TabsList>
       </Tabs>
       <p className="tnum my-2 text-[12px] text-muted-foreground">{isFetching ? "Loading…" : `${data?.total ?? 0} receipts`}</p>
@@ -71,9 +72,9 @@ function Reconciliation() {
               <td className={`${td} tnum`}>{r.utr_number ?? "—"}</td>
               <td className={`${td} max-w-56 truncate text-muted-foreground`}>{[r.payer_name, r.narration].filter(Boolean).join(" · ") || "—"}</td>
               <td className={`${td} text-muted-foreground`}>{r.hospitals?.name}</td>
-              <td className={td}>{r.claim_id ? <Link to="/claims/$claimId" params={{ claimId: r.claim_id }} className="tnum text-primary hover:underline">{r.claims?.claim_code}</Link> : "—"}</td>
+              <td className={td}>{r.match_method === "split" ? <span className="text-[12px] text-muted-foreground">Multiple claims</span> : r.claim_id ? <Link to="/claims/$claimId" params={{ claimId: r.claim_id }} className="tnum text-primary hover:underline">{r.claims?.claim_code}</Link> : "—"}</td>
               <td className={cn(td, "tnum", r.variance < -1 && "text-risk")}>{r.variance != null ? inr(r.variance) : "—"}</td>
-              <td className={td}><Chip value={CHIP[r.match_status] ?? "open"} label={`${LABEL[r.match_status]}${r.match_method === "auto_utr" ? " · auto" : ""}`} /></td>
+              <td className={td}><Chip value={CHIP[r.match_status] ?? "open"} label={`${LABEL[r.match_status]}${r.match_method === "auto_utr" ? " · auto" : r.match_method === "split" ? " · split" : ""}`} /></td>
               <td className={`${td} text-right`}><RowActions r={r} onDone={refresh} /></td>
             </tr>
           ))}
@@ -89,7 +90,7 @@ function RowActions({ r, onDone }: { r: any; onDone: () => void }) {
   const act = async (action: "unmatch" | "duplicate") => {
     try { await set({ data: { receiptId: r.id, action } }); toast.success(action === "unmatch" ? "Unmatched — any payment already recorded stays on the claim" : "Marked duplicate"); onDone(); } catch (e) { toast.error(errMsg(e)); }
   };
-  if (r.match_status === "unmatched") return <div className="flex justify-end gap-1"><MatchDialog r={r} onDone={onDone} /><Button size="sm" variant="ghost" onClick={() => act("duplicate")}>Duplicate</Button></div>;
+  if (r.match_status === "unmatched") return <div className="flex justify-end gap-1"><MatchDialog r={r} onDone={onDone} /><SplitReceiptDialog r={r} onDone={onDone} /><Button size="sm" variant="ghost" onClick={() => act("duplicate")}>Duplicate</Button></div>;
   return <Button size="sm" variant="ghost" onClick={() => act("unmatch")}>Unmatch</Button>;
 }
 

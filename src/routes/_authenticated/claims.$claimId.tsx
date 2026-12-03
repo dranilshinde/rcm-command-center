@@ -17,6 +17,8 @@ import { ACTIONS, CLAIM_STATUS_LABEL, QUERY_CATEGORIES, inr, type ClaimAction } 
 import { LogFollowupDialog, OUTCOME_LABEL } from "@/components/rcm/followup-dialog";
 import { assigneesQuery, claimDetailQuery } from "@/lib/claims-queries";
 import { ClaimAdvisor } from "@/components/rcm/claim-advisor";
+import { ResolveGapDialog } from "@/components/rcm/resolve-gap-dialog";
+import { outstandingAmount } from "@/lib/rcm-definitions";
 
 export const Route = createFileRoute("/_authenticated/claims/$claimId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(claimDetailQuery(params.claimId)),
@@ -67,6 +69,7 @@ function ClaimPage() {
       <div className="mb-4 flex flex-wrap gap-2">
         {available.map((k) => <Button key={k} size="sm" variant={k === "submit" || k === "approve" ? "default" : "outline"} onClick={() => setAction(k)}>{ACTIONS[k].label}</Button>)}
         {["approved", "short_paid", "settled"].includes(c.status) ? <Button size="sm" variant="outline" onClick={() => setPayOpen(true)}>Record payment</Button> : null}
+        {["short_paid", "settled", "closed"].includes(c.status) && outstandingAmount(c) >= 1 ? <ResolveGapDialog claimId={c.id} claimCode={c.claim_code} gap={outstandingAmount(c)} /> : null}
         {["submitted", "resubmitted", "under_processing", "query", "query_replied", "approved", "short_paid", "appealed"].includes(c.status) ? <LogFollowupDialog claimId={c.id} /> : null}
         <Button size="sm" variant="ghost" onClick={() => setEditOpen(true)}>Edit details</Button>
         <AssignControl claimId={c.id} hospitalId={c.hospital_id} current={c.profiles?.id ?? null} />
@@ -86,7 +89,8 @@ function ClaimPage() {
               <Money label="Shortfall" v={c.shortfall_amount} />
               <Money label="Hospital discount" v={c.hospital_discount} />
               <Money label="Patient paid" v={c.patient_paid} />
-              <Money label="Short payment" v={c.short_payment} tone={Number(c.short_payment) > 0 ? "risk" : undefined} hint="Approved − settled − TDS" />
+              <Money label="Resolved adjustments" v={c.adjusted_amount} hint="PPN discount, patient share, write-off" />
+              <Money label="Open gap" v={outstandingAmount(c)} tone={outstandingAmount(c) >= 1 ? "risk" : undefined} hint="Approved − settled − TDS − adjustments" />
             </div>
           </Section>
 
@@ -184,7 +188,7 @@ function ClaimPage() {
       </div>
 
       {action ? <ActionDialog claimId={c.id} action={action} approvedDefault={Number(c.claimed_amount)} readiness={Number(c.readiness_score ?? 0)} onClose={() => setAction(null)} /> : null}
-      {payOpen ? <PaymentDialog claimId={c.id} remaining={Math.max(Number(c.approved_amount) - Number(c.settled_amount) - Number(c.tds_amount), 0)} onClose={() => setPayOpen(false)} /> : null}
+      {payOpen ? <PaymentDialog claimId={c.id} remaining={outstandingAmount(c)} onClose={() => setPayOpen(false)} /> : null}
       {editOpen ? <EditDialog c={c} onClose={() => setEditOpen(false)} /> : null}
     </div>
   );

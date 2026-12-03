@@ -15,3 +15,4 @@
 - [x] Voice Action Plans: claim and TPA/insurer recovery reports, read aloud, print/PDF
 - [x] Claim Recovery Advisor: explainable risk indicators, chase priority, evidence-based appeal drafts; signed-in draft save/readback, unchanged money and mobile layout verified
 - [x] CXO Payer Negotiation Dossier: hospital/payer/date scope, settlement evidence, recovery agenda, balance-conflict checks, claim annexure and printable meeting pack; populated signed-in report and database totals verified
+- [x] Sprint 1: 1-to-N bulk UTR split (annexure paste) and zero-variance gap resolution (PPN discount, patient share, dispute, write-off)

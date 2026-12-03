@@ -22,7 +22,7 @@ export const getArOverview = createServerFn({ method: "GET" })
   .inputValidator((d: { bucket?: number | undefined; payer?: string | undefined; page?: number }) => d)
   .handler(async ({ context, data }) => {
     const { data: rows, error } = await context.supabase.from("claims")
-      .select("id, claim_code, status, claim_date, document_submitted_at, claimed_amount, approved_amount, settled_amount, tds_amount, escalation_level, next_followup_at, hospitals(name), patients(full_name), admissions(insurers(name), tpas(name)), profiles:assigned_to(full_name)")
+      .select("id, claim_code, status, claim_date, document_submitted_at, claimed_amount, approved_amount, settled_amount, tds_amount, adjusted_amount, escalation_level, next_followup_at, hospitals(name), patients(full_name), admissions(insurers(name), tpas(name)), profiles:assigned_to(full_name)")
       .is("deleted_at", null).in("status", AR_STATUSES).limit(20000);
     if (error) throw new Error("You do not have permission to view AR.");
     const claims = (rows ?? []).map((c: any) => ({ ...c, outstanding: outstanding(c), age: ageDays(c), payer: payerOf(c) })).filter((c) => c.outstanding > 0);
@@ -60,22 +60,27 @@ export const listSettlements = createServerFn({ method: "GET" })
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
     const page = Math.max(1, data.page ?? 1);
-    const status = data.view === "awaiting" ? ["approved"] : data.view === "short" ? ["short_paid"] : data.view === "settled" ? ["settled", "closed"] : ["approved", "short_paid", "settled"];
-    const { data: rows, count, error } = await sb.from("claims")
-      .select("id, claim_code, status, approved_amount, claimed_amount, copay, settled_amount, tds_amount, payment_date, reconciled, hospitals(name), patients(full_name), admissions(insurers(name), tpas(name)), claim_payments(id, amount, tds_amount, utr_number, payment_date)", { count: "exact" })
+    const status = data.view === "awaiting" ? ["approved"] : data.view === "short" ? ["short_paid"] : data.view === "settled" ? ["settled", "closed"] : data.view === "unresolved" ? ["settled", "closed"] : ["approved", "short_paid", "settled"];
+    const { data: all } = await sb.from("claims").select("id, status, approved_amount, settled_amount, tds_amount, adjusted_amount").is("deleted_at", null).in("status", ["approved", "short_paid", "settled", "closed"]).limit(20000);
+    const unresolvedIds = (all ?? []).filter((c) => ["settled", "closed"].includes(c.status) && outstandingAmount(c) >= 1).map((c) => c.id);
+    let q = sb.from("claims")
+      .select("id, claim_code, status, approved_amount, claimed_amount, copay, settled_amount, tds_amount, adjusted_amount, payment_date, reconciled, hospitals(name), patients(full_name), admissions(insurers(name), tpas(name)), claim_payments(id, amount, tds_amount, utr_number, payment_date)", { count: "exact" })
       .is("deleted_at", null).in("status", status).order("updated_at", { ascending: false }).range((page - 1) * PAGE, page * PAGE - 1);
+    if (data.view === "unresolved") q = q.in("id", unresolvedIds.length ? unresolvedIds.slice(0, 1000) : ["00000000-0000-0000-0000-000000000000"]);
+    const { data: rows, count, error } = await q;
     if (error) throw new Error("You do not have permission to view settlements.");
-    const { data: all } = await sb.from("claims").select("status, approved_amount, settled_amount, tds_amount").is("deleted_at", null).in("status", ["approved", "short_paid", "settled", "closed"]).limit(20000);
     const sum = (f: (c: any) => number) => (all ?? []).reduce((s, c) => s + f(c), 0);
     const expected = sum((c) => Number(c.approved_amount));
     const received = sum((c) => Number(c.settled_amount) + Number(c.tds_amount));
+    const adjusted = sum((c) => Number(c.adjusted_amount));
     return {
       rows: (rows ?? []).map((c: any) => {
-        const exp = Number(c.approved_amount), rec = Number(c.settled_amount) + Number(c.tds_amount);
-        return { ...c, expected: exp, received: rec, variance: rec - exp, payer: payerOf(c) };
+        const exp = Number(c.approved_amount), rec = Number(c.settled_amount) + Number(c.tds_amount), adj = Number(c.adjusted_amount);
+        return { ...c, expected: exp, received: rec, adjusted: adj, gap: outstandingAmount(c), variance: rec + adj - exp, payer: payerOf(c) };
       }),
       total: count ?? 0, pageSize: PAGE,
-      totals: { expected, received, variance: received - expected, awaiting: sum((c) => (c.status === "approved" ? outstandingAmount(c) : 0)) },
+      totals: { expected, received, adjusted, variance: received + adjusted - expected, awaiting: sum((c) => (c.status === "approved" ? outstandingAmount(c) : 0)),
+        unresolved: unresolvedIds.length, unresolvedAmount: (all ?? []).filter((c) => unresolvedIds.includes(c.id)).reduce((s, c) => s + outstandingAmount(c), 0) },
     };
   });
 
@@ -244,7 +249,7 @@ export const matchCandidates = createServerFn({ method: "GET" })
     const sb = context.supabase;
     const { data: r } = await sb.from("bank_receipts").select("hospital_id, amount, payer_name").eq("id", data.receiptId).maybeSingle();
     if (!r) throw new Error("Receipt not found.");
-    let q = sb.from("claims").select("id, claim_code, external_claim_no, status, approved_amount, claimed_amount, settled_amount, tds_amount, patients(full_name), admissions(insurers(name), tpas(name))")
+    let q = sb.from("claims").select("id, claim_code, external_claim_no, status, approved_amount, claimed_amount, settled_amount, tds_amount, adjusted_amount, patients(full_name), admissions(insurers(name), tpas(name))")
       .eq("hospital_id", r.hospital_id).is("deleted_at", null).in("status", ["approved", "short_paid", "settled"]).limit(300);
     if (data.search?.trim()) q = q.or(`claim_code.ilike.%${data.search.trim()}%,external_claim_no.ilike.%${data.search.trim()}%`);
     const { data: cs } = await q;
@@ -273,4 +278,56 @@ export const setReceiptStatus = createServerFn({ method: "POST" })
     const { error } = await sb.from("bank_receipts").update({ ...patch, updated_by: context.userId }).eq("id", data.receiptId);
     if (error) throw new Error(no(error.message));
     return { ok: true };
+  });
+
+/* ================================================== 1-to-N remittance split */
+
+/** Resolve pasted annexure references (our claim ID or the payer claim number) to claims in the receipt's hospital. */
+export const resolveAnnexure = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ receiptId: z.string().uuid(), refs: z.array(z.string().trim().min(1).max(100)).min(1).max(500) }).parse(d))
+  .handler(async ({ context, data }) => {
+    const sb = context.supabase;
+    const { data: r } = await sb.from("bank_receipts").select("hospital_id").eq("id", data.receiptId).maybeSingle();
+    if (!r) throw new Error("Receipt not found.");
+    const refs = [...new Set(data.refs)];
+    const found = new Map<string, any>();
+    for (let i = 0; i < refs.length; i += 100) {
+      const chunk = refs.slice(i, i + 100);
+      for (const col of ["claim_code", "external_claim_no", "initial_claim_no"] as const) {
+        const { data: cs } = await sb.from("claims").select("id, claim_code, external_claim_no, initial_claim_no, status, approved_amount, settled_amount, tds_amount, adjusted_amount, patients(full_name)")
+          .eq("hospital_id", r.hospital_id).is("deleted_at", null).in(col, chunk);
+        for (const c of (cs ?? []) as any[]) { const k = c[col]; if (k && !found.has(k)) found.set(k, c); }
+      }
+    }
+    return refs.map((ref) => {
+      const c = found.get(ref);
+      return c ? { ref, claim: { id: c.id, claim_code: c.claim_code, status: c.status, patient: c.patients?.full_name ?? "", outstanding: outstandingAmount(c) } } : { ref, claim: null };
+    });
+  });
+
+export const splitReceipt = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    receiptId: z.string().uuid(),
+    lines: z.array(z.object({ claim_id: z.string().uuid(), amount: z.number().positive().max(1e10), tds: z.number().min(0).max(1e9) })).min(1).max(500),
+  }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: res, error } = await context.supabase.rpc("split_receipt", { _receipt: data.receiptId, _lines: data.lines });
+    if (error) throw new Error(error.message.length < 160 && !error.message.includes("permission denied") ? error.message : no(error.message));
+    return res as { status: string; claims: number; shortPaid: number; allocated: number; unallocated: number };
+  });
+
+/* ============================================ zero-variance gap resolution */
+
+export const resolveVariance = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    claimId: z.string().uuid(), category: z.enum(["ppn_discount", "patient_liability", "write_off", "disputed"]),
+    amount: z.number().positive().max(1e10), reason: z.string().trim().min(3, "Give a short reason").max(500),
+  }).parse(d))
+  .handler(async ({ context, data }) => {
+    const { data: res, error } = await context.supabase.rpc("resolve_claim_variance", { _claim: data.claimId, _category: data.category, _amount: data.amount, _reason: data.reason });
+    if (error) throw new Error(error.message.includes("row-level security") ? (data.category === "write_off" ? "Write-offs need settlement approval rights." : "You do not have permission to resolve settlement gaps.") : error.message.length < 160 ? error.message : no(error.message));
+    return res as { category: string; remaining: number; status: string };
   });

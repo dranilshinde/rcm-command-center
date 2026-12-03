@@ -37,9 +37,9 @@ export const AGEING_BUCKETS = [[0, 30], [31, 60], [61, 90], [91, 180], [181, Inf
 export const ageingLabel = (i: number) => (i === AGEING_BUCKETS.length - 1 ? "180+" : `${AGEING_BUCKETS[i]![0]}-${AGEING_BUCKETS[i]![1]}`);
 export const ageingBucket = (days: number) => AGEING_BUCKETS.findIndex(([a, b]) => days >= a && days <= b);
 
-/** Outstanding = payer-approved − settled − TDS, never below zero. Same rule as SQL claim_outstanding(). */
-export const outstandingAmount = (c: { approved_amount?: number | string | null; settled_amount?: number | string | null; tds_amount?: number | string | null }) =>
-  Math.max(Number(c.approved_amount ?? 0) - Number(c.settled_amount ?? 0) - Number(c.tds_amount ?? 0), 0);
+/** Outstanding = payer-approved − settled − TDS − resolved adjustments (PPN discount, patient transfer, write-off), never below zero. Same rule as SQL claim_outstanding(). */
+export const outstandingAmount = (c: { approved_amount?: number | string | null; settled_amount?: number | string | null; tds_amount?: number | string | null; adjusted_amount?: number | string | null }) =>
+  Math.max(Number(c.approved_amount ?? 0) - Number(c.settled_amount ?? 0) - Number(c.tds_amount ?? 0) - Number(c.adjusted_amount ?? 0), 0);
 
 export const inr = (n: number | null | undefined) => "₹" + Number(n ?? 0).toLocaleString("en-IN", { maximumFractionDigits: 0 });
 export const indianDate = (d: string | Date | null | undefined) => {

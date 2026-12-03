@@ -24,7 +24,7 @@ export const getPayerDossier = createServerFn({ method: "POST" })
     // Fetch every page: never label a capped sample as a whole-hospital report.
     for (let offset = 0; ; offset += 500) {
       const { data: rows, error } = await sb.from("claims")
-        .select(`id, claim_code, status, claim_date, document_submitted_at, payment_date, claimed_amount, approved_amount, settled_amount, tds_amount, admissions!inner(${col})`)
+        .select(`id, claim_code, status, claim_date, document_submitted_at, payment_date, claimed_amount, approved_amount, settled_amount, tds_amount, adjusted_amount, admissions!inner(${col})`)
         .eq("hospital_id", data.hospitalId).eq(`admissions.${col}`, data.payerId).is("deleted_at", null)
         .gte("claim_date", data.from).lte("claim_date", data.to).order("id").range(offset, offset + 499);
       if (error) throw new Error("Could not read all claims. No partial dossier was generated.");

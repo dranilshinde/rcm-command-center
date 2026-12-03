@@ -6,6 +6,7 @@ import {
   computeReadiness, normaliseStatus, matchPayer, payerTokens, type ClaimAction, type ImportRow,
 } from "./claims-domain";
 
+import { outstandingAmount } from "./rcm-definitions";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 type Sb = SupabaseClient<Database>;
@@ -290,6 +291,11 @@ export const runClaimAction = createServerFn({ method: "POST" })
     if ((data.action === "approve" || data.action === "partial_reject") && !data.approved_amount) throw new Error("Enter the approved amount.");
     if (data.action === "partial_reject" && !data.note?.trim()) throw new Error("Please give the rejection reason.");
     if (data.action === "reply_query" && !data.note?.trim()) throw new Error("Write the reply you sent to the payer.");
+    if (data.action === "settle" || (data.action === "close" && c.status === "short_paid")) {
+      const { data: m } = await sb.from("claims").select("approved_amount, settled_amount, tds_amount, adjusted_amount").eq("id", c.id).maybeSingle();
+      const gap = m ? outstandingAmount(m) : 0;
+      if (gap >= 1) throw new Error(`₹${Math.round(gap).toLocaleString("en-IN")} is still unaccounted for. Use "Resolve gap" to record it as PPN discount, patient share, dispute or write-off first.`);
+    }
     const sla: Partial<Record<ClaimAction, [string, number]>> = {
       submit: ["settlement", 1080], record_query: ["query_response", 48], reply_query: ["settlement", 1080], approve: ["payment", 720],
     };
@@ -410,7 +416,7 @@ export const recordPayment = createServerFn({ method: "POST" })
   }).parse(d))
   .handler(async ({ context, data }) => {
     const sb = context.supabase;
-    const { data: c } = await sb.from("claims").select("id, organization_id, hospital_id, status, approved_amount").eq("id", data.claimId).maybeSingle();
+    const { data: c } = await sb.from("claims").select("id, organization_id, hospital_id, status, approved_amount, adjusted_amount").eq("id", data.claimId).maybeSingle();
     if (!c) throw new Error("Claim not found.");
     if (!["approved", "short_paid", "settled"].includes(c.status)) throw new Error("Record the approval before recording a payment.");
     const { error } = await sb.from("claim_payments").insert({
@@ -422,7 +428,7 @@ export const recordPayment = createServerFn({ method: "POST" })
     const { data: pays } = await sb.from("claim_payments").select("amount, tds_amount").eq("claim_id", c.id);
     const settled = (pays ?? []).reduce((s, p) => s + Number(p.amount), 0);
     const tds = (pays ?? []).reduce((s, p) => s + Number(p.tds_amount), 0);
-    const short = Number(c.approved_amount) - settled - tds;
+    const short = Number(c.approved_amount) - settled - tds - Number(c.adjusted_amount ?? 0);
     const to = short > 0.5 ? "short_paid" : "settled";
     await sb.from("claims").update({ settled_amount: settled, tds_amount: tds, payment_date: data.payment_date, status: to, last_status_at: new Date().toISOString(), updated_by: context.userId }).eq("id", c.id);
     const name = await actorName(sb, context.userId);
