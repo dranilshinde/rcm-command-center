@@ -1351,7 +1351,9 @@ export type Database = {
       email_parsed_events: {
         Row: {
           applied_at: string | null
+          applied_changes: Json | null
           claim_id: string | null
+          confidence: string
           created_at: string
           email_id: string
           event_key: string
@@ -1372,7 +1374,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           applied_at?: string | null
+          applied_changes?: Json | null
           claim_id?: string | null
+          confidence?: string
           created_at?: string
           email_id: string
           event_key?: string
@@ -1392,7 +1396,9 @@ export type Database = {
         }
         Update: {
           applied_at?: string | null
+          applied_changes?: Json | null
           claim_id?: string | null
+          confidence?: string
           created_at?: string
           email_id?: string
           event_key?: string
@@ -1891,6 +1897,8 @@ export type Database = {
         Row: {
           created_at: string
           email_id: string
+          extracted_text: string | null
+          extraction_status: string
           file_name: string
           hospital_id: string
           id: string
@@ -1906,6 +1914,8 @@ export type Database = {
         Insert: {
           created_at?: string
           email_id: string
+          extracted_text?: string | null
+          extraction_status?: string
           file_name: string
           hospital_id: string
           id?: string
@@ -1920,6 +1930,8 @@ export type Database = {
         Update: {
           created_at?: string
           email_id?: string
+          extracted_text?: string | null
+          extraction_status?: string
           file_name?: string
           hospital_id?: string
           id?: string
@@ -1961,6 +1973,8 @@ export type Database = {
           body_text: string
           cc_addresses: string[]
           created_at: string
+          folder_id: string | null
+          folder_name: string | null
           hospital_id: string
           id: string
           internet_message_id: string | null
@@ -1985,6 +1999,8 @@ export type Database = {
           body_text?: string
           cc_addresses?: string[]
           created_at?: string
+          folder_id?: string | null
+          folder_name?: string | null
           hospital_id: string
           id?: string
           internet_message_id?: string | null
@@ -2008,6 +2024,8 @@ export type Database = {
           body_text?: string
           cc_addresses?: string[]
           created_at?: string
+          folder_id?: string | null
+          folder_name?: string | null
           hospital_id?: string
           id?: string
           internet_message_id?: string | null
@@ -2153,6 +2171,70 @@ export type Database = {
             columns: ["hospital_id"]
             isOneToOne: false
             referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mailbox_sync_settings: {
+        Row: {
+          auto_sync: boolean
+          created_at: string
+          folder_watermarks: NonNullable<Json>
+          folders: NonNullable<Json>
+          hospital_id: string
+          id: string
+          last_run_at: string | null
+          last_run_status: string | null
+          last_run_summary: string | null
+          organization_id: string
+          provider: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auto_sync?: boolean
+          created_at?: string
+          folder_watermarks?: NonNullable<Json>
+          folders?: NonNullable<Json>
+          hospital_id: string
+          id?: string
+          last_run_at?: string | null
+          last_run_status?: string | null
+          last_run_summary?: string | null
+          organization_id: string
+          provider: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_sync?: boolean
+          created_at?: string
+          folder_watermarks?: NonNullable<Json>
+          folders?: NonNullable<Json>
+          hospital_id?: string
+          id?: string
+          last_run_at?: string | null
+          last_run_status?: string | null
+          last_run_summary?: string | null
+          organization_id?: string
+          provider?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mailbox_sync_settings_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mailbox_sync_settings_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -3635,6 +3717,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_email_event: {
+        Args: { _changes: Json; _event: string; _note?: string }
+        Returns: Json
+      }
       bootstrap_user: {
         Args: { _email: string; _full_name?: string; _user_id: string }
         Returns: string

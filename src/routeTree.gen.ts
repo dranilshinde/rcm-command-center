@@ -46,6 +46,7 @@ import { Route as AuthenticatedHospitalsIndexRouteImport } from './routes/_authe
 import { Route as AuthenticatedHospitalsHospitalIdRouteImport } from './routes/_authenticated/hospitals.$hospitalId'
 import { Route as ApiPublicMailboxReturnRouteImport } from './routes/api/public/mailbox-return'
 import { Route as AuthenticatedPayersKindPayerIdRouteImport } from './routes/_authenticated/payers.$kind.$payerId'
+import { Route as ApiPublicJobsMailboxSyncRouteImport } from './routes/api/public/jobs/mailbox-sync'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -246,6 +247,12 @@ const AuthenticatedPayersKindPayerIdRoute =
     path: '/$kind/$payerId',
     getParentRoute: () => AuthenticatedPayersRoute,
   } as any)
+const ApiPublicJobsMailboxSyncRoute =
+  ApiPublicJobsMailboxSyncRouteImport.update({
+    id: '/api/public/jobs/mailbox-sync',
+    path: '/api/public/jobs/mailbox-sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -284,6 +291,7 @@ export interface FileRoutesByFullPath {
   '/claims/': typeof AuthenticatedClaimsIndexRoute
   '/hospitals/': typeof AuthenticatedHospitalsIndexRoute
   '/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
+  '/api/public/jobs/mailbox-sync': typeof ApiPublicJobsMailboxSyncRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -322,6 +330,7 @@ export interface FileRoutesByTo {
   '/claims': typeof AuthenticatedClaimsIndexRoute
   '/hospitals': typeof AuthenticatedHospitalsIndexRoute
   '/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
+  '/api/public/jobs/mailbox-sync': typeof ApiPublicJobsMailboxSyncRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -362,6 +371,7 @@ export interface FileRoutesById {
   '/_authenticated/claims/': typeof AuthenticatedClaimsIndexRoute
   '/_authenticated/hospitals/': typeof AuthenticatedHospitalsIndexRoute
   '/_authenticated/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
+  '/api/public/jobs/mailbox-sync': typeof ApiPublicJobsMailboxSyncRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/claims/'
     | '/hospitals/'
     | '/payers/$kind/$payerId'
+    | '/api/public/jobs/mailbox-sync'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -440,6 +451,7 @@ export interface FileRouteTypes {
     | '/claims'
     | '/hospitals'
     | '/payers/$kind/$payerId'
+    | '/api/public/jobs/mailbox-sync'
   id:
     | '__root__'
     | '/'
@@ -479,6 +491,7 @@ export interface FileRouteTypes {
     | '/_authenticated/claims/'
     | '/_authenticated/hospitals/'
     | '/_authenticated/payers/$kind/$payerId'
+    | '/api/public/jobs/mailbox-sync'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -486,6 +499,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ApiPublicMailboxReturnRoute: typeof ApiPublicMailboxReturnRoute
+  ApiPublicJobsMailboxSyncRoute: typeof ApiPublicJobsMailboxSyncRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -749,6 +763,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPayersKindPayerIdRouteImport
       parentRoute: typeof AuthenticatedPayersRoute
     }
+    '/api/public/jobs/mailbox-sync': {
+      id: '/api/public/jobs/mailbox-sync'
+      path: '/api/public/jobs/mailbox-sync'
+      fullPath: '/api/public/jobs/mailbox-sync'
+      preLoaderRoute: typeof ApiPublicJobsMailboxSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -841,6 +862,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ApiPublicMailboxReturnRoute: ApiPublicMailboxReturnRoute,
+  ApiPublicJobsMailboxSyncRoute: ApiPublicJobsMailboxSyncRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

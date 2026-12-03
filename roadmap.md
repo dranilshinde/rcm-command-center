@@ -11,7 +11,8 @@
 - [ ] Email intake: activate separate hospital-authorised Gmail and Outlook connections (waiting for provider client setup)
 - [x] Email intake Phase 1: hospital-scoped message, exact-match, proposed-event and private attachment foundation; verified isolation and confirmation guards
 - [x] Email intake: on-demand mailbox reading into Email Review with exact matching and staff confirm/reject
-- [ ] Email intake later: attachments, confirmed claim updates, automation after verification
+- [x] Email intake: folder choice, hourly automatic checking, attachment text, rules-based parsing, staff-applied audited claim updates
+- [ ] Email intake: OCR for scanned PDF attachments
 - [x] Voice Action Plans: claim and TPA/insurer recovery reports, read aloud, print/PDF
 - [x] Claim Recovery Advisor: explainable risk indicators, chase priority, evidence-based appeal drafts; signed-in draft save/readback, unchanged money and mobile layout verified
 - [x] CXO Payer Negotiation Dossier: hospital/payer/date scope, settlement evidence, recovery agenda, balance-conflict checks, claim annexure and printable meeting pack; populated signed-in report and database totals verified
