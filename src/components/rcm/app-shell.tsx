@@ -40,7 +40,7 @@ const NAV: NavSection[] = [
       { label: "Settlements", to: "/settlements", icon: Receipt },
       { label: "Reconciliation", to: "/reconciliation", icon: Landmark },
       { label: "Denials & Recovery", to: "/denials", icon: ShieldCheck },
-      { label: "Action Plans", to: "/action-plans", icon: Mic },
+      { label: "Executive Companion", to: "/action-plans", icon: Mic },
       { label: "CXO Payer Dossier", to: "/payer-dossier", icon: ClipboardList },
     ],
   },

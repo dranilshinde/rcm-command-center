@@ -15,6 +15,8 @@ const settlementsQuery = (p: { view: string; page: number }) =>
 export const Route = createFileRoute("/_authenticated/settlements")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Settlements — RCM Buddy" },
       { name: "description", content: "Expected vs received vs variance for every approved claim, with payments and UTRs." },
       { property: "og:title", content: "Settlements — RCM Buddy" },

@@ -13,6 +13,8 @@ import { importJobsQuery } from "@/lib/claims-queries";
 export const Route = createFileRoute("/_authenticated/imports")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Import Claims — RCM Buddy" },
       { name: "description", content: "Upload your claims Excel sheet, check every row, then import claims, payments and courier details." },
       { property: "og:title", content: "Import Claims — RCM Buddy" },

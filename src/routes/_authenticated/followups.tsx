@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/followups")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Payer Follow-ups — RCM Buddy" },
       { name: "description", content: "Claims waiting on payers, payment commitments and money pending by payer." },
       { property: "og:title", content: "Payer Follow-ups — RCM Buddy" },

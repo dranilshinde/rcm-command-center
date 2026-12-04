@@ -9,6 +9,8 @@ import { patientsQuery } from "@/lib/claims-queries";
 export const Route = createFileRoute("/_authenticated/patients")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Patients — RCM Buddy" },
       { name: "description", content: "Insured patients across your hospitals with UHID, member ID and admissions." },
       { property: "og:title", content: "Patients — RCM Buddy" },

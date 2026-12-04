@@ -17,6 +17,8 @@ import { payersQuery, sessionQuery } from "@/lib/queries";
 export const Route = createFileRoute("/_authenticated/admissions")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Discharge Handover — RCM Buddy" },
       { name: "description", content: "Discharged insured cases handed over to the RCM team; each discharge starts its claim." },
       { property: "og:title", content: "Discharge Handover — RCM Buddy" },

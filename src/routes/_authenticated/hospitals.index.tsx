@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/hospitals/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(hospitalsQuery({ page: 1 })),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Hospitals — RCM Buddy" },
       { name: "description", content: "Every hospital in your network with branches, status and go-live date." },
       { property: "og:title", content: "Hospitals — RCM Buddy" },

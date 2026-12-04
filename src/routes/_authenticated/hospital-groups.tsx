@@ -24,6 +24,8 @@ export const Route = createFileRoute("/_authenticated/hospital-groups")({
     ]),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Hospital groups — RCM Buddy" },
       { name: "description", content: "Manage hospital groups and the organisations they belong to." },
       { property: "og:title", content: "Hospital groups — RCM Buddy" },

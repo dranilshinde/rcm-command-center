@@ -10,6 +10,8 @@ export const Route = createFileRoute("/_authenticated/audit")({
   loader: ({ context }) => context.queryClient.ensureQueryData(auditQuery({ page: 1 })),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Audit log — RCM Buddy" },
       { name: "description", content: "Every change on the platform: who, when, what and where. Read-only." },
       { property: "og:title", content: "Audit log — RCM Buddy" },

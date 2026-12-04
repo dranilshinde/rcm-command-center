@@ -21,6 +21,8 @@ const denialsQuery = (p: { kind?: string; status?: string; category?: string; pa
 export const Route = createFileRoute("/_authenticated/denials")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Denials & Recovery — RCM Buddy" },
       { name: "description", content: "Denied and short-paid claims by category, with Pareto analysis, appeals and recovery tracking." },
       { property: "og:title", content: "Denials & Recovery — RCM Buddy" },

@@ -24,6 +24,8 @@ const receiptsQuery = (p: { status?: string | undefined; page: number }) =>
 export const Route = createFileRoute("/_authenticated/reconciliation")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Reconciliation — RCM Buddy" },
       { name: "description", content: "Match bank credits to claims automatically by UTR, or manually, and see every unmatched rupee." },
       { property: "og:title", content: "Reconciliation — RCM Buddy" },

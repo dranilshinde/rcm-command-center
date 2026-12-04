@@ -15,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/master-data")({
   loader: ({ context }) => context.queryClient.ensureQueryData(masterDataQuery),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Master data — RCM Buddy" },
       { name: "description", content: "Shared lists: claim types, denial reasons, query reasons, task types and more." },
       { property: "og:title", content: "Master data — RCM Buddy" },

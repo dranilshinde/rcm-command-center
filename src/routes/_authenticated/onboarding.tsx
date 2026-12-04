@@ -22,6 +22,8 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
     ]),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Onboard a hospital — RCM Buddy" },
       { name: "description", content: "Guided setup for a hospital group, its hospitals, branches, departments and first admin users." },
       { property: "og:title", content: "Onboard a hospital — RCM Buddy" },

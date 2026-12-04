@@ -21,6 +21,8 @@ export const Route = createFileRoute("/_authenticated/users")({
     ]),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Users & teams — RCM Buddy" },
       { name: "description", content: "People on the platform, the roles they hold and the hospitals they can see." },
       { property: "og:title", content: "Users & teams — RCM Buddy" },

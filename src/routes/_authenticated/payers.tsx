@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/payers")({
   loader: ({ context }) => context.queryClient.ensureQueryData(payersQuery),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Payers & TPAs — RCM Buddy" },
       { name: "description", content: "Manage insurers, TPAs and payer contacts, and open a 360° view of each payer." },
       { property: "og:title", content: "Payers & TPAs — RCM Buddy" },

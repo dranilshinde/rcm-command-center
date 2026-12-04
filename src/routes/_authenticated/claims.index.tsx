@@ -17,6 +17,8 @@ import { sessionQuery } from "@/lib/queries";
 export const Route = createFileRoute("/_authenticated/claims/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Claims — RCM Buddy" },
       { name: "description", content: "Every cashless claim with status, money, readiness score and owner." },
       { property: "og:title", content: "Claims — RCM Buddy" },

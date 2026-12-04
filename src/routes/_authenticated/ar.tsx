@@ -15,6 +15,8 @@ const arQuery = (p: { bucket?: number | undefined; payer?: string | undefined; p
 export const Route = createFileRoute("/_authenticated/ar")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "AR Management — RCM Buddy" },
       { name: "description", content: "Accounts receivable ageing by bucket, payer and hospital, drillable to every claim." },
       { property: "og:title", content: "AR Management — RCM Buddy" },

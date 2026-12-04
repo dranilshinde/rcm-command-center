@@ -14,6 +14,8 @@ import { updateOwnProfile } from "@/lib/rcm.functions";
 export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Settings — RCM Buddy" },
       { name: "description", content: "Your profile and availability." },
       { property: "og:title", content: "Settings — RCM Buddy" },

@@ -4,7 +4,7 @@ import { CLAIM_STATUS_LABEL, inr, outstandingAmount } from "./rcm-definitions";
 export type PlanClaim = {
   id: string; claim_code: string; status: string; claim_date: string; document_submitted_at: string | null;
   claimed_amount: number; approved_amount: number; settled_amount: number; tds_amount: number;
-  short_payment?: number | null; escalation_level: number; patient?: string | null; hospital?: string | null; payer?: string | null;
+  adjusted_amount?: number; short_payment?: number | null; escalation_level: number; patient?: string | null; hospital?: string | null; payer?: string | null;
 };
 export type PlanQuery = { claim_id: string; category: string; due_at: string | null; status: string };
 export type PlanSpoc = { name: string; designation: string | null; phone: string | null; email: string | null; escalation_level: number };
@@ -18,7 +18,7 @@ export const ageOf = (c: PlanClaim, now = Date.now()) =>
 /** Pulls a claim reference such as RCM-2026-000045 out of free text. */
 export function extractClaimRef(text: string): string | null {
   const m = text.toUpperCase().match(/RCM[\s-]*(\d{4})[\s-]*(\d{1,6})/);
-  if (m) return `RCM-${m[1]}-${m[2]!.padStart(6, "0")}`;
+  if (m?.[1] && m[2]) return `RCM-${m[1]}-${m[2].padStart(6, "0")}`;
   const t = text.match(/\b[A-Z0-9][A-Z0-9/-]{5,}\d\b/i);
   return t && /\d{3,}/.test(t[0]) ? t[0] : null;
 }

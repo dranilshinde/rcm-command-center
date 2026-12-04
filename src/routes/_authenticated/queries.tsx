@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/queries")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Payer Queries — RCM Buddy" },
       { name: "description", content: "Open payer queries with reply deadlines from your SLA rules." },
       { property: "og:title", content: "Payer Queries — RCM Buddy" },

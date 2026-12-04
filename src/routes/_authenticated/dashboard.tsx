@@ -11,6 +11,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
     ]),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Dashboard — RCM Buddy" },
       { name: "description", content: "Platform foundation overview: hospitals, branches, teams, users and onboarding progress." },
       { property: "og:title", content: "Dashboard — RCM Buddy" },

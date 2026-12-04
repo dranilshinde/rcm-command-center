@@ -20,6 +20,8 @@ import { payersQuery, sessionQuery } from "@/lib/queries";
 export const Route = createFileRoute("/_authenticated/sla-rules")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "SLA & Reminder Rules — RCM Buddy" },
       { name: "description", content: "Set SLA targets, reminders and the escalation ladder per hospital, insurer and TPA." },
       { property: "og:title", content: "SLA & Reminder Rules — RCM Buddy" },

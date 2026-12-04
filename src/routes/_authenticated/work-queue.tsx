@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/work-queue")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Work Queue — RCM Buddy" },
       { name: "description", content: "What needs to be done today: claim tasks by owner, due date, priority and value." },
       { property: "og:title", content: "Work Queue — RCM Buddy" },

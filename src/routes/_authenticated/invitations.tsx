@@ -15,6 +15,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/invitations")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Admin invitations — RCM Buddy" },
       { name: "description", content: "Track hospital admin invitations, resend pending ones and revoke those no longer needed." },
       { property: "og:title", content: "Admin invitations — RCM Buddy" },

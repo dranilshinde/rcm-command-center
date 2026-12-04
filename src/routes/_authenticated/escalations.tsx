@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/escalations")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Escalations — RCM Buddy" },
       { name: "description", content: "Claims escalated by age or SLA breach, who was alerted and how they were resolved." },
       { property: "og:title", content: "Escalations — RCM Buddy" },

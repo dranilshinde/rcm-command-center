@@ -17,3 +17,4 @@
 - [x] Claim Recovery Advisor: explainable risk indicators, chase priority, evidence-based appeal drafts; signed-in draft save/readback, unchanged money and mobile layout verified
 - [x] CXO Payer Negotiation Dossier: hospital/payer/date scope, settlement evidence, recovery agenda, balance-conflict checks, claim annexure and printable meeting pack; populated signed-in report and database totals verified
 - [x] Sprint 1: 1-to-N bulk UTR split (annexure paste) and zero-variance gap resolution (PPN discount, patient share, dispute, write-off)
+- [x] Executive Companion: hospital-scoped collections, departments, operational risk, trends and accountable claim next steps; signed-in 820-claim totals and 786-payment cash/TDS verified, named payer/claim scope, unknown-name guards, print controls and mobile layout checked. Live microphone recognition remains browser/device-dependent.

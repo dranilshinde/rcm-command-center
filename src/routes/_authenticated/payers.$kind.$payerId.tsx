@@ -20,6 +20,8 @@ export const Route = createFileRoute("/_authenticated/payers/$kind/$payerId")({
     context.queryClient.ensureQueryData(payer360Query(params.kind === "tpa" ? "tpa" : "insurer", params.payerId)),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Payer 360 — RCM Buddy" },
       { name: "description", content: "Money pending, ageing, behaviour, contacts and rules for one payer." },
       { property: "og:title", content: "Payer 360 — RCM Buddy" },
