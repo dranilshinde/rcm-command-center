@@ -49,3 +49,35 @@ export function summariseSplit(receiptAmount: number, lines: SplitLine[]) {
   }
   return { allocated, tds, unallocated, fullyAllocated: Math.abs(unallocated) < 1, errors };
 }
+
+/** Turn a payer remittance sheet (CSV text of an emailed CSV/Excel) into split-ready "claim<TAB>paid<TAB>TDS" lines.
+ * Columns are found by header names; nothing is guessed when the claim or paid column is missing. */
+export function annexureFromSheet(csv: string): { text: string; rows: number; total: number } | null {
+  const rows = csv.split(/\r?\n/).map((r) => splitCsv(r)).filter((r) => r.some((c) => c));
+  const find = (h: string[], re: RegExp) => h.findIndex((c) => re.test(c.toLowerCase()));
+  for (let i = 0; i < Math.min(rows.length, 15); i++) {
+    const h = rows[i] ?? [];
+    const ref = find(h, /claim\s*(no|number|id|ref)|^claim$|ccn|al\s*no/);
+    const paid = find(h, /net\s*(paid|payable|amount)|paid\s*amount|amount\s*paid|settled\s*amount|transfer(red)?\s*amount/);
+    const tds = find(h, /tds/);
+    if (ref < 0 || paid < 0) continue;
+    const out: string[] = []; let total = 0;
+    for (const r of rows.slice(i + 1)) {
+      const a = num(r[paid] ?? ""), t = tds >= 0 ? num(r[tds] ?? "") : 0;
+      const c = (r[ref] ?? "").trim();
+      if (!c || !(a > 0)) continue;
+      out.push(`${c}\t${a}\t${t >= 0 ? t : 0}`); total += a;
+    }
+    return out.length ? { text: out.join("\n"), rows: out.length, total: Math.round(total * 100) / 100 } : null;
+  }
+  return null;
+}
+
+function splitCsv(row: string): string[] {
+  const out: string[] = []; let cur = "", q = false;
+  for (const ch of row) {
+    if (ch === '"') q = !q; else if (ch === "," && !q) { out.push(cur.trim()); cur = ""; } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+}

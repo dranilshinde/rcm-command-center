@@ -15,7 +15,8 @@ const GATEWAY = "https://connector-gateway.lovable.dev";
 const BATCH = 25;
 const MAX_ATTACHMENT = 10 * 1024 * 1024;
 const MAX_ATTACHMENTS = 5;
-const READABLE = /^(application\/pdf|text\/plain|text\/csv)$/;
+const XLSX_MIME = /^application\/(vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.ms-excel)$/;
+const READABLE = /^(application\/pdf|text\/plain|text\/csv|application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|application\/vnd\.ms-excel)$/;
 export const DEFAULT_FOLDER: Record<MailboxProvider, Folder> = { google_mail: { id: "INBOX", name: "Inbox" }, microsoft_outlook: { id: "inbox", name: "Inbox" } };
 
 async function fail(response: Response): Promise<never> {
@@ -74,6 +75,12 @@ async function fetchFolder(provider: MailboxProvider, key: string, folder: Folde
 
 async function extractText(a: Attachment): Promise<{ text: string | null; status: "extracted" | "no_text" | "failed" }> {
   try {
+    if (XLSX_MIME.test(a.mimeType)) {
+      const XLSX = await import("xlsx");
+      const wb = XLSX.read(a.bytes, { type: "array" });
+      const text = wb.SheetNames.slice(0, 3).map((n) => { const ws = wb.Sheets[n]; return ws ? XLSX.utils.sheet_to_csv(ws) : ""; }).join("\n").slice(0, 50_000);
+      return text.trim() ? { text, status: "extracted" } : { text: null, status: "no_text" };
+    }
     if (a.mimeType !== "application/pdf") return { text: new TextDecoder().decode(a.bytes).slice(0, 50_000), status: "extracted" };
     const { extractText: pdfText, getDocumentProxy } = await import("unpdf");
     const { text } = await pdfText(await getDocumentProxy(new Uint8Array(a.bytes)), { mergePages: true });

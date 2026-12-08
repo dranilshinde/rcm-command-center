@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAnnexure, summariseSplit } from "../remittance-domain";
+import { parseAnnexure, summariseSplit, annexureFromSheet } from "../remittance-domain";
 import { outstandingAmount } from "../rcm-definitions";
 
 describe("parseAnnexure", () => {
@@ -34,5 +34,16 @@ describe("summariseSplit", () => {
 describe("zero-variance outstanding", () => {
   it("resolved adjustments reduce outstanding to zero", () => {
     expect(outstandingAmount({ approved_amount: 100000, settled_amount: 85000, tds_amount: 9000, adjusted_amount: 6000 })).toBe(0);
+  });
+});
+
+describe("annexureFromSheet", () => {
+  it("finds claim, net paid and TDS columns by header", () => {
+    const r = annexureFromSheet('Remittance advice\nSr,Claim No,Patient,Net Paid Amount,TDS\n1,CLM-1,A,"1,000",100\n2,CLM-2,B,500,0\n,,Total,1500,100');
+    expect(r).toEqual({ text: "CLM-1\t1000\t100\nCLM-2\t500\t0", rows: 2, total: 1500 });
+    expect(parseAnnexure(r!.text).lines).toHaveLength(2);
+  });
+  it("returns nothing without a paid column", () => {
+    expect(annexureFromSheet("Claim No,Patient\nCLM-1,A")).toBeNull();
   });
 });

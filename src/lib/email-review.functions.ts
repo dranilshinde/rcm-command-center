@@ -1,3 +1,4 @@
+import { annexureFromSheet } from "./remittance-domain";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -53,7 +54,7 @@ export const listEmailReview = createServerFn({ method: "GET" }).middleware([req
     const emailIds = [...new Set((rows ?? []).map((r) => r.email_id))];
     const [{ data: claims }, { data: files }] = await Promise.all([
       ids.length ? context.supabase.from("claims").select("id, claim_code, status, approved_amount, claimed_amount").in("id", ids) : Promise.resolve({ data: [] as { id: string; claim_code: string; status: string; approved_amount: number; claimed_amount: number }[] }),
-      emailIds.length ? context.supabase.from("inbound_email_attachments").select("id, email_id, file_name, storage_path, extraction_status").in("email_id", emailIds) : Promise.resolve({ data: [] as { id: string; email_id: string; file_name: string; storage_path: string; extraction_status: string }[] }),
+      emailIds.length ? context.supabase.from("inbound_email_attachments").select("id, email_id, file_name, storage_path, extraction_status, extracted_text").in("email_id", emailIds) : Promise.resolve({ data: [] as { id: string; email_id: string; file_name: string; storage_path: string; extraction_status: string; extracted_text: string | null }[] }),
     ]);
     const claim = new Map((claims ?? []).map((c) => [c.id, c]));
     return (rows ?? []).map((r) => ({
@@ -61,7 +62,7 @@ export const listEmailReview = createServerFn({ method: "GET" }).middleware([req
       proposed_changes: r.proposed_changes as { status?: string; approved_amount?: number; query_text?: string; query_due_at?: string },
       applied_changes: r.applied_changes as AppliedChanges | null,
       claim: r.claim_id ? claim.get(r.claim_id) ?? null : null,
-      attachments: (files ?? []).filter((f) => f.email_id === r.email_id),
+      attachments: (files ?? []).filter((f) => f.email_id === r.email_id).map(({ extracted_text, ...f }) => ({ ...f, annexure: extracted_text ? annexureFromSheet(extracted_text) : null })),
       inbound_emails: r.inbound_emails ? { ...r.inbound_emails, body_text: r.inbound_emails.body_text.slice(0, 1500) } : null,
     }));
   });

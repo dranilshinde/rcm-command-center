@@ -102,6 +102,11 @@ function ReviewCard({ row: r, pending }: { row: Row; pending: boolean }) {
         <label className="text-xs sm:col-span-3">Reviewer note (optional)<Input value={note} onChange={(e) => setNote(e.target.value)} className="mt-1 h-8" maxLength={1000} /></label>
       </div>
       {r.event_type === "settlement" ? <p className="text-xs text-muted-foreground">Payment emails never post money. Use Bank &amp; Reconciliation to record the receipt.</p> : null}
+      {r.attachments.filter((a) => a.annexure).map((a) => <div key={`ax-${a.id}`} className="rounded border border-border p-2 text-xs">
+        <span className="font-medium">{a.file_name}</span>: {a.annexure!.rows} claim rows, paid ₹{a.annexure!.total.toLocaleString("en-IN")}.{" "}
+        <Button size="sm" variant="outline" className="ml-1 h-6" onClick={() => void navigator.clipboard.writeText(a.annexure!.text).then(() => toast.success("Copied. On Bank & Reconciliation, open Split on the matching bank credit and paste."))}>Copy for bulk split</Button>{" "}
+        <Link to="/reconciliation" className="underline">Open Bank &amp; Reconciliation</Link>
+      </div>)}
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={busy} onClick={applyNow}>Apply to claim</Button>
         <Button size="sm" variant="outline" disabled={busy} onClick={() => void run(() => review({ data: { id: r.id, decision: "confirmed", note } }), "Match confirmed — claim not changed.")}>Confirm match only</Button>
