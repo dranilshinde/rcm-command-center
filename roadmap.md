@@ -6,7 +6,8 @@
 - [ ] D: deduction ledger, appeal levels and grievance refs
 - [ ] E: reconciliation split matching (one credit → many claims)
 - [ ] F: management dashboard / MIS + email alerts
-- [ ] G: menu by eight stages, merge admin pages, security gaps
+- [x] G: menu by eight stages, merged team admin (/team)
+- [ ] G: remaining security gaps
 - [x] Email intake: hospital admin connection options + secure hospital-scoped OAuth storage
 - [ ] Email intake: activate separate hospital-authorised Gmail and Outlook connections (waiting for provider client setup)
 - [x] Email intake Phase 1: hospital-scoped message, exact-match, proposed-event and private attachment foundation; verified isolation and confirmation guards

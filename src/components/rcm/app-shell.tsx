@@ -17,56 +17,51 @@ import { toast } from "sonner";
 type NavItem = { label: string; to?: string; icon: typeof Gauge; phase?: number };
 type NavSection = { title: string; items: NavItem[] };
 
+// Sidebar follows the eight post-discharge RCM stages a hospital works through.
 const NAV: NavSection[] = [
-  {
-    title: "Operations",
-    items: [
-      { label: "Dashboard", to: "/dashboard", icon: Gauge },
-      { label: "Work Queue", to: "/work-queue", icon: ListChecks },
-      { label: "Claims", to: "/claims", icon: FileStack },
-      { label: "Discharge Handover", to: "/admissions", icon: HeartPulse },
-      { label: "Patients", to: "/patients", icon: Users },
-      { label: "Import Claims", to: "/imports", icon: Database },
-      { label: "Payer Queries", to: "/queries", icon: HeartPulse },
-      { label: "Email Review", to: "/email-review", icon: Mail },
-      { label: "Payer Follow-ups", to: "/followups", icon: Activity },
-      { label: "Escalations", to: "/escalations", icon: Bell },
-    ],
-  },
-  {
-    title: "Revenue",
-    items: [
-      { label: "AR Management", to: "/ar", icon: Wallet },
-      { label: "Settlements", to: "/settlements", icon: Receipt },
-      { label: "Reconciliation", to: "/reconciliation", icon: Landmark },
-      { label: "Denials & Recovery", to: "/denials", icon: ShieldCheck },
-      { label: "Executive Companion", to: "/action-plans", icon: Mic },
-      { label: "CXO Payer Dossier", to: "/payer-dossier", icon: ClipboardList },
-    ],
-  },
-  {
-    title: "Network",
-    items: [
-      { label: "Hospital Groups", to: "/hospital-groups", icon: Network },
-      { label: "Hospitals", to: "/hospitals", icon: Building2 },
-      { label: "Onboarding", to: "/onboarding", icon: ClipboardList },
-      { label: "Payers & TPAs", to: "/payers", icon: LayoutGrid },
-      { label: "Users & Teams", to: "/users", icon: Users },
-      { label: "Team Members", to: "/team-members", icon: Users },
-      { label: "Admin Invitations", to: "/invitations", icon: Mail },
-    ],
-  },
-  {
-    title: "Platform",
-    items: [
-      { label: "SLA & Reminder Rules", to: "/sla-rules", icon: ScrollText },
-      { label: "Roles & Permissions", to: "/roles", icon: ShieldCheck },
-      { label: "Master Data", to: "/master-data", icon: Database },
-      { label: "Audit Log", to: "/audit", icon: ScrollText },
-      { label: "Notifications", to: "/notifications", icon: Bell },
-      { label: "Settings", to: "/settings", icon: Settings },
-    ],
-  },
+  { title: "1 · Command centre", items: [
+    { label: "Dashboard", to: "/dashboard", icon: Gauge },
+    { label: "Work Queue", to: "/work-queue", icon: ListChecks },
+    { label: "Notifications", to: "/notifications", icon: Bell },
+  ] },
+  { title: "2 · Discharge & intake", items: [
+    { label: "Discharge Handover", to: "/admissions", icon: HeartPulse },
+    { label: "Patients", to: "/patients", icon: Users },
+    { label: "Import Claims", to: "/imports", icon: Database },
+  ] },
+  { title: "3 · Claims & submission", items: [
+    { label: "Claims", to: "/claims", icon: FileStack },
+    { label: "Email Review", to: "/email-review", icon: Mail },
+  ] },
+  { title: "4 · Queries & follow-up", items: [
+    { label: "Payer Queries", to: "/queries", icon: HeartPulse },
+    { label: "Payer Follow-ups", to: "/followups", icon: Activity },
+    { label: "Escalations", to: "/escalations", icon: Bell },
+  ] },
+  { title: "5 · Receivables", items: [
+    { label: "AR Management", to: "/ar", icon: Wallet },
+    { label: "Settlements", to: "/settlements", icon: Receipt },
+  ] },
+  { title: "6 · Reconciliation & recovery", items: [
+    { label: "Reconciliation", to: "/reconciliation", icon: Landmark },
+    { label: "Denials & Recovery", to: "/denials", icon: ShieldCheck },
+  ] },
+  { title: "7 · Leadership intelligence", items: [
+    { label: "Executive Companion", to: "/action-plans", icon: Mic },
+    { label: "CXO Payer Dossier", to: "/payer-dossier", icon: ClipboardList },
+  ] },
+  { title: "8 · Network & administration", items: [
+    { label: "Hospital Groups", to: "/hospital-groups", icon: Network },
+    { label: "Hospitals", to: "/hospitals", icon: Building2 },
+    { label: "Onboarding", to: "/onboarding", icon: ClipboardList },
+    { label: "Payers & TPAs", to: "/payers", icon: LayoutGrid },
+    { label: "Team Administration", to: "/team", icon: Users },
+    { label: "Roles & Permissions", to: "/roles", icon: ShieldCheck },
+    { label: "SLA & Reminder Rules", to: "/sla-rules", icon: ScrollText },
+    { label: "Master Data", to: "/master-data", icon: Database },
+    { label: "Audit Log", to: "/audit", icon: ScrollText },
+    { label: "Settings", to: "/settings", icon: Settings },
+  ] },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {

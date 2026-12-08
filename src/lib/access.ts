@@ -20,6 +20,7 @@ export const PAGE_MODULE: Record<string, string> = {
   "/hospitals": "hospitals",
   "/onboarding": "hospitals",
   "/payers": "payers",
+  "/team": "users",
   "/users": "users",
   "/team-members": "users",
   "/invitations": "users",
