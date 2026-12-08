@@ -12,6 +12,9 @@
 - [x] Email intake Phase 1: hospital-scoped message, exact-match, proposed-event and private attachment foundation; verified isolation and confirmation guards
 - [x] Email intake: on-demand mailbox reading into Email Review with exact matching and staff confirm/reject
 - [x] Email intake: folder choice, hourly automatic checking, attachment text, rules-based parsing, staff-applied audited claim updates
+- [x] Email intake: TPA/insurer sender packs, request type (pre-auth/enhancement/final) and deduction capture
+- [ ] Email intake: CSV/Excel remittance attachments into the bulk UTR splitter
+- [ ] Email intake: AI fallback for emails the rules cannot read
 - [ ] Email intake: OCR for scanned PDF attachments
 - [x] Voice Action Plans: claim and TPA/insurer recovery reports, read aloud, print/PDF
 - [x] Claim Recovery Advisor: explainable risk indicators, chase priority, evidence-based appeal drafts; signed-in draft save/readback, unchanged money and mobile layout verified

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePayerEmail } from "../email-parser-domain";
+import { parsePayerEmail, payerFromSender } from "../email-parser-domain";
 
 const base = { subject: "", body: "", receivedAt: "2026-12-01T00:00:00.000Z", matchedClaims: 1 };
 
@@ -28,5 +28,20 @@ describe("parsePayerEmail", () => {
   it("reads attachment text", () => {
     const r = parsePayerEmail({ ...base, attachmentText: "Claim has been rejected" });
     expect(r.eventType).toBe("denial");
+  });
+  it("recognises a known TPA sender, request type and deduction", () => {
+    const r = parsePayerEmail({ ...base, senderEmail: "cashless@claims.mediassist.in", body: "Enhancement approval. Approved amount Rs 80,000. Deduction amount Rs 4,500 non-medical items." });
+    expect(r.payer).toBe("Medi Assist");
+    expect(r.requestType).toBe("enhancement");
+    expect(r.facts.some((f) => f.includes("₹4,500"))).toBe(true);
+  });
+  it("raises confidence for a known payer only with one matched claim", () => {
+    const body = "Your claim is under process.";
+    expect(parsePayerEmail({ ...base, body, senderEmail: "x@starhealth.in" }).confidence).toBe("high");
+    expect(parsePayerEmail({ ...base, body, senderEmail: "x@gmail.com" }).confidence).toBe("medium");
+    expect(parsePayerEmail({ ...base, body, matchedClaims: 2, senderEmail: "x@starhealth.in" }).confidence).toBe("medium");
+  });
+  it("does not treat lookalike domains as payers", () => {
+    expect(payerFromSender("a@fakemediassist.in")).toBeNull();
   });
 });
