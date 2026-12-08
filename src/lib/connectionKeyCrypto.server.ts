@@ -17,8 +17,11 @@ export async function decryptConnectionKey(stored: string, secret: string): Prom
 }
 
 async function importKey(secret: string) {
-  const bytes = Uint8Array.from(atob(secret), (c) => c.charCodeAt(0));
-  if (bytes.length !== 32) throw new Error("Mailbox encryption is not configured correctly.");
+  if (!secret) throw new Error("Mailbox encryption is not configured correctly.");
+  let bytes: Uint8Array | null = null;
+  try { const b = Uint8Array.from(atob(secret), (c) => c.charCodeAt(0)); if (b.length === 32) bytes = b; } catch { /* not base64 */ }
+  // Any other strong secret is turned into a 32-byte key with SHA-256.
+  if (!bytes) bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(secret)));
   return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 
