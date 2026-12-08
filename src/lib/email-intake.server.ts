@@ -189,18 +189,36 @@ export async function runMailboxSync(context: Context | null, input: { hospitalI
           }).select("id").maybeSingle();
           if (match && !byClaim.has(hit.claim_id)) byClaim.set(hit.claim_id, { id: match.id, value: hit.identifier_value });
         }
-        const parsed = parsePayerEmail({ subject: m.subject, body: m.bodyText, attachmentText, receivedAt: m.receivedAt, matchedClaims: byClaim.size, senderEmail: m.senderEmail });
+        let parsed = parsePayerEmail({ subject: m.subject, body: m.bodyText, attachmentText, receivedAt: m.receivedAt, matchedClaims: byClaim.size, senderEmail: m.senderEmail });
+        let parserVersion = "rules-v2";
+        if (parsed.eventType === "other" || byClaim.size === 0) {
+          const full = [m.subject, m.bodyText, attachmentText].join("\n");
+          const { aiExtract, verifiedRefs, aiProposal } = await import("./email-ai-fallback.server");
+          const ai = await aiExtract(full);
+          if (ai && ai.event_type !== "other") {
+            const refs = verifiedRefs(ai, full).filter((r) => !numbers.includes(r));
+            const { data: aiHits } = refs.length ? await supabaseAdmin.rpc("email_exact_claim_candidates", { _hospital: input.hospitalId, _numbers: refs }) : { data: [] as { claim_id: string; identifier_type: string; identifier_value: string }[] };
+            for (const hit of aiHits ?? []) {
+              if (byClaim.has(hit.claim_id)) continue;
+              const { data: match } = await supabaseAdmin.from("email_claim_matches").insert({ organization_id: organizationId, hospital_id: input.hospitalId, email_id: email.id, claim_id: hit.claim_id, identifier_type: hit.identifier_type, identifier_value: hit.identifier_value }).select("id").maybeSingle();
+              if (match) byClaim.set(hit.claim_id, { id: match.id, value: hit.identifier_value });
+            }
+            const p = aiProposal(ai, byClaim.size, m.receivedAt);
+            parsed = { eventType: ai.event_type, changes: p.changes, confidence: byClaim.size === 1 ? "medium" : "low", facts: [...parsed.facts, ...p.facts] };
+            parserVersion = "ai-v1";
+          }
+        }
         const evidence = (claimNo: string | null) => [claimNo ? `Exact claim number ${claimNo} found` : "No exact claim number found", ...parsed.facts].join(" · ").slice(0, 2000);
         for (const [claimId, match] of byClaim) {
           await supabaseAdmin.from("email_parsed_events").insert({
             organization_id: organizationId, hospital_id: input.hospitalId, email_id: email.id, event_key: `claim:${claimId}`,
-            event_type: parsed.eventType, proposed_changes: parsed.changes, confidence: parsed.confidence, parser_version: "rules-v2",
+            event_type: parsed.eventType, proposed_changes: parsed.changes, confidence: parsed.confidence, parser_version: parserVersion,
             evidence_text: evidence(match.value), match_id: match.id, claim_id: claimId,
           });
           proposals++;
         }
         if (byClaim.size) matched++;
-        else await supabaseAdmin.from("email_parsed_events").insert({ organization_id: organizationId, hospital_id: input.hospitalId, email_id: email.id, event_type: parsed.eventType, parser_version: "rules-v2", evidence_text: evidence(null) });
+        else await supabaseAdmin.from("email_parsed_events").insert({ organization_id: organizationId, hospital_id: input.hospitalId, email_id: email.id, event_type: parsed.eventType, parser_version: parserVersion, evidence_text: evidence(null) });
         await supabaseAdmin.from("inbound_emails").update({ processing_status: "parsed", parsed_at: new Date().toISOString() }).eq("id", email.id);
         if (!marks[folder.id] || m.receivedAt > marks[folder.id]!) marks[folder.id] = m.receivedAt;
       }

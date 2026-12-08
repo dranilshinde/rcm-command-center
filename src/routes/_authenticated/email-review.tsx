@@ -79,7 +79,7 @@ function ReviewCard({ row: r, pending }: { row: Row; pending: boolean }) {
   return <li className="rounded-lg border border-border bg-card p-4">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{EVENT_LABEL[r.event_type] ?? r.event_type}</Badge><span className={cn("text-[11px] uppercase tracking-wide", r.confidence === "high" ? "text-positive" : "text-muted-foreground")}>{r.confidence} confidence</span></div>
+        <div className="flex flex-wrap items-center gap-2"><Badge variant="outline">{EVENT_LABEL[r.event_type] ?? r.event_type}</Badge><span className={cn("text-[11px] uppercase tracking-wide", r.confidence === "high" ? "text-positive" : "text-muted-foreground")}>{r.confidence} confidence</span>{r.parser_version?.startsWith("ai") ? <Badge variant="secondary">AI suggestion · check before applying</Badge> : null}</div>
         <p className="mt-1 truncate font-medium">{r.inbound_emails?.subject || "(no subject)"}</p>
         <p className="text-xs text-muted-foreground">{r.inbound_emails?.sender_name ?? r.inbound_emails?.sender_email} · {r.hospitals?.name}{r.inbound_emails?.folder_name ? ` · ${r.inbound_emails.folder_name}` : ""} · {r.inbound_emails ? new Date(r.inbound_emails.received_at).toLocaleString("en-IN") : ""}</p>
       </div>

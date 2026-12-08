@@ -14,7 +14,7 @@
 - [x] Email intake: folder choice, hourly automatic checking, attachment text, rules-based parsing, staff-applied audited claim updates
 - [x] Email intake: TPA/insurer sender packs, request type (pre-auth/enhancement/final) and deduction capture
 - [x] Email intake: CSV/Excel remittance attachments read and turned into bulk-split lines (copy into Split)
-- [ ] Email intake: AI fallback for emails the rules cannot read
+- [x] Email intake: AI fallback for emails the rules cannot read (suggestion only, staff apply)
 - [ ] Email intake: OCR for scanned PDF attachments
 - [x] Voice Action Plans: claim and TPA/insurer recovery reports, read aloud, print/PDF
 - [x] Claim Recovery Advisor: explainable risk indicators, chase priority, evidence-based appeal drafts; signed-in draft save/readback, unchanged money and mobile layout verified

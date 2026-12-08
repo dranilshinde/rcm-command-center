@@ -47,7 +47,7 @@ export const listEmailReview = createServerFn({ method: "GET" }).middleware([req
   .handler(async ({ context, data }) => {
     // RLS limits rows to hospitals where the user may view claims.
     const { data: rows, error } = await context.supabase.from("email_parsed_events")
-      .select("id, review_status, event_type, confidence, proposed_changes, applied_changes, applied_at, evidence_text, review_note, reviewed_at, created_at, claim_id, email_id, hospitals(name), inbound_emails(sender_email, sender_name, subject, body_text, received_at, folder_name)")
+      .select("id, review_status, event_type, confidence, parser_version, proposed_changes, applied_changes, applied_at, evidence_text, review_note, reviewed_at, created_at, claim_id, email_id, hospitals(name), inbound_emails(sender_email, sender_name, subject, body_text, received_at, folder_name)")
       .eq("review_status", data.status).order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error("We could not load the email review queue.");
     const ids = [...new Set((rows ?? []).map((r) => r.claim_id).filter((x): x is string => !!x))];
