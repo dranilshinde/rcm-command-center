@@ -47,3 +47,26 @@ describe("annexureFromSheet", () => {
     expect(annexureFromSheet("Claim No,Patient\nCLM-1,A")).toBeNull();
   });
 });
+
+import { pairReceiptsWithAnnexures } from "../remittance-domain";
+describe("pairReceiptsWithAnnexures", () => {
+  const ax = (id: string, total: number, haystack = "", hospitalId = "h1") => ({ attachmentId: id, hospitalId, total, haystack });
+  const rc = (id: string, amount: number, utr: string | null = null, hospitalId = "h1") => ({ id, hospitalId, amount, utr });
+  it("pairs on UTR in email text and matching total", () => {
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000, "UTR123456")], [ax("a1", 50000, "Paid via utr123456")])).toEqual([{ receiptId: "r1", attachmentId: "a1", basis: "utr" }]);
+  });
+  it("never pairs when totals differ", () => {
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000, "UTR123456")], [ax("a1", 49000, "UTR123456")])).toEqual([]);
+  });
+  it("never pairs across hospitals", () => {
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000)], [ax("a1", 50000, "", "h2")])).toEqual([]);
+  });
+  it("pairs on a unique amount only", () => {
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000)], [ax("a1", 50000)])).toEqual([{ receiptId: "r1", attachmentId: "a1", basis: "amount" }]);
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000), rc("r2", 50000)], [ax("a1", 50000)])).toEqual([]);
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000)], [ax("a1", 50000), ax("a2", 50000)])).toEqual([]);
+  });
+  it("does not amount-pair an annexure naming a different credit's UTR", () => {
+    expect(pairReceiptsWithAnnexures([rc("r1", 50000, "AAA111111"), rc("r2", 70000, "BBB222222")], [ax("a1", 70000, "AAA111111")])).toEqual([]);
+  });
+});

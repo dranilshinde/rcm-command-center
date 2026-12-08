@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ACTIVE_TASK_STATUSES } from "./claims-domain";
+import { annexureFromSheet, pairReceiptsWithAnnexures, parseAnnexure } from "./remittance-domain";
 import { AGEING_BUCKETS, ageingLabel, ageingBucket, outstandingAmount, RECEIVABLE_STATUSES, DENIAL_CATEGORIES as DC } from "./rcm-definitions";
 
 const PAGE = 25;
@@ -317,6 +318,47 @@ export const splitReceipt = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message.length < 160 && !error.message.includes("permission denied") ? error.message : no(error.message));
     return res as { status: string; claims: number; shortPaid: number; allocated: number; unallocated: number };
   });
+
+/** Match unmatched bank credits to emailed remittance annexures (CSV/XLSX attachments) and split them automatically.
+ * Only exact pairs (same hospital, total within ₹1, UTR evidence or a unique amount) whose every claim reference resolves are split. */
+export const autoMatchEmailAnnexures = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = context.supabase;
+    const { data: recs } = await sb.from("bank_receipts").select("id, hospital_id, amount, utr_number, source_file").eq("match_status", "unmatched").limit(1000);
+    const { data: files } = await sb.from("inbound_email_attachments").select("id, extracted_text, inbound_emails!inner(hospital_id, subject, body_text)").not("extracted_text", "is", null).order("created_at", { ascending: false }).limit(500);
+    const { data: usedRows } = await sb.from("bank_receipts").select("source_file").like("source_file", "email-annexure:%").limit(5000);
+    const used = new Set((usedRows ?? []).map((u: any) => String(u.source_file).slice(15, 51)));
+    const ann = new Map<string, { text: string }>();
+    const cands = [] as { attachmentId: string; hospitalId: string; total: number; haystack: string }[];
+    for (const f of (files ?? []) as any[]) {
+      if (used.has(f.id)) continue;
+      const a = annexureFromSheet(f.extracted_text ?? ""); if (!a) continue;
+      ann.set(f.id, a);
+      cands.push({ attachmentId: f.id, hospitalId: f.inbound_emails.hospital_id, total: a.total, haystack: `${f.inbound_emails.subject}\n${f.inbound_emails.body_text}\n${f.extracted_text}` });
+    }
+    const pairs = pairReceiptsWithAnnexures((recs ?? []).map((r: any) => ({ id: r.id, hospitalId: r.hospital_id, amount: Number(r.amount), utr: r.utr_number })), cands);
+    let split = 0; const skipped: string[] = [];
+    for (const p of pairs) {
+      const r = (recs ?? []).find((x: any) => x.id === p.receiptId)!;
+      const lines = parseAnnexure(ann.get(p.attachmentId)!.text).lines;
+      const refs = [...new Set(lines.map((l) => l.ref))];
+      const found = new Map<string, string>();
+      for (const col of ["claim_code", "external_claim_no", "initial_claim_no"] as const) {
+        for (let i = 0; i < refs.length; i += 100) {
+          const { data: cs } = await sb.from("claims").select(`id, ${col}`).eq("hospital_id", r.hospital_id).is("deleted_at", null).in(col, refs.slice(i, i + 100));
+          for (const c of (cs ?? []) as any[]) if (c[col] && !found.has(c[col])) found.set(c[col], c.id);
+        }
+      }
+      if (refs.some((x) => !found.has(x))) { skipped.push(`${r.utr_number ?? inrPlain(r.amount)}: ${refs.filter((x) => !found.has(x)).length} claim numbers not found`); continue; }
+      const { error } = await sb.rpc("split_receipt", { _receipt: r.id, _lines: lines.map((l) => ({ claim_id: found.get(l.ref)!, amount: l.amount, tds: l.tds })) });
+      if (error) { skipped.push(`${r.utr_number ?? inrPlain(r.amount)}: ${error.message.length < 120 ? error.message : "could not split"}`); continue; }
+      await sb.from("bank_receipts").update({ source_file: `email-annexure:${p.attachmentId}|${r.source_file ?? ""}`.slice(0, 250) }).eq("id", r.id);
+      split++;
+    }
+    return { pairs: pairs.length, split, skipped };
+  });
+const inrPlain = (n: number) => `₹${Number(n).toLocaleString("en-IN")}`;
 
 /* ============================================ zero-variance gap resolution */
 

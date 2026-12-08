@@ -81,3 +81,30 @@ function splitCsv(row: string): string[] {
   out.push(cur.trim());
   return out;
 }
+
+export type AnnexureCandidate = { attachmentId: string; hospitalId: string; total: number; haystack: string };
+export type ReceiptForPairing = { id: string; hospitalId: string; amount: number; utr: string | null };
+
+/** Pair bank credits with emailed remittance annexures of the same hospital.
+ * A pair needs the annexure total within ₹1 of the credit, plus either the credit's UTR (6+ chars) appearing in the email/attachment
+ * text, or — with no UTR evidence anywhere — the amount being unique on both sides. Each annexure and receipt is used once. */
+export function pairReceiptsWithAnnexures(receipts: ReceiptForPairing[], annexures: AnnexureCandidate[]): { receiptId: string; attachmentId: string; basis: "utr" | "amount" }[] {
+  const out: { receiptId: string; attachmentId: string; basis: "utr" | "amount" }[] = [];
+  const used = new Set<string>(), done = new Set<string>();
+  const near = (a: number, b: number) => Math.abs(a - b) < 1;
+  const utrIn = (r: ReceiptForPairing, a: AnnexureCandidate) => !!r.utr && r.utr.trim().length >= 6 && a.haystack.toUpperCase().includes(r.utr.trim().toUpperCase());
+  for (const r of receipts) {
+    const hit = annexures.find((a) => !used.has(a.attachmentId) && a.hospitalId === r.hospitalId && near(a.total, r.amount) && utrIn(r, a));
+    if (hit) { out.push({ receiptId: r.id, attachmentId: hit.attachmentId, basis: "utr" }); used.add(hit.attachmentId); done.add(r.id); }
+  }
+  for (const r of receipts) {
+    if (done.has(r.id)) continue;
+    const same = annexures.filter((a) => !used.has(a.attachmentId) && a.hospitalId === r.hospitalId && near(a.total, r.amount));
+    const rivals = receipts.filter((x) => !done.has(x.id) && x.hospitalId === r.hospitalId && near(x.amount, r.amount));
+    const only = same[0];
+    if (same.length === 1 && rivals.length === 1 && only && !receipts.some((x) => utrIn(x, only))) {
+      out.push({ receiptId: r.id, attachmentId: only.attachmentId, basis: "amount" }); used.add(only.attachmentId); done.add(r.id);
+    }
+  }
+  return out;
+}

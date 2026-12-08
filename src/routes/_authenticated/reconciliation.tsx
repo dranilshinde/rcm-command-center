@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { inr } from "@/lib/claims-domain";
 import { hospitalsQuery } from "@/lib/queries";
-import { importReceipts, listReceipts, matchCandidates, matchReceipt, runAutoMatch, setReceiptStatus } from "@/lib/revenue.functions";
+import { autoMatchEmailAnnexures, importReceipts, listReceipts, matchCandidates, matchReceipt, runAutoMatch, setReceiptStatus } from "@/lib/revenue.functions";
 import { cn } from "@/lib/utils";
 import { SplitReceiptDialog } from "@/components/rcm/split-receipt-dialog";
 
@@ -44,6 +44,7 @@ function Reconciliation() {
   const [page, setPage] = useState(1);
   const { data, error, isFetching } = useQuery({ ...receiptsQuery({ status: status === "all" ? undefined : status, page }), placeholderData: (p) => p });
   const auto = useServerFn(runAutoMatch);
+  const emailMatch = useServerFn(autoMatchEmailAnnexures);
   const refresh = () => ["receipts", "settlements", "claims", "claim", "ar", "denials"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   if (error) return <EmptyState title="Could not load reconciliation" description={(error as Error).message} />;
   const s = data?.summary ?? {};
@@ -52,7 +53,7 @@ function Reconciliation() {
   return (
     <div>
       <PageHeader title="Reconciliation" description="Upload bank statement credits. Receipts whose UTR matches a recorded payment are matched automatically; match the rest to a claim, which records the payment and settles it."
-        actions={<div className="flex gap-2"><Button size="sm" variant="outline" onClick={async () => { try { const r = await auto(); toast.success(`${r.matched} matched, ${r.duplicates} duplicates`); refresh(); } catch (e) { toast.error(errMsg(e)); } }}>Run auto-match</Button><UploadDialog onDone={refresh} /></div>} />
+        actions={<div className="flex gap-2"><Button size="sm" variant="outline" onClick={async () => { try { const r = await auto(); toast.success(`${r.matched} matched, ${r.duplicates} duplicates`); refresh(); } catch (e) { toast.error(errMsg(e)); } }}>Run auto-match</Button><Button size="sm" variant="outline" onClick={async () => { try { const r = await emailMatch(); if (r.split) toast.success(`${r.split} bank credits split across claims from emailed annexures`); else toast.info(r.pairs ? "Emailed annexures found, but none could be split." : "No emailed annexure matches an unmatched bank credit."); r.skipped.slice(0, 3).forEach((m) => toast.warning(m)); refresh(); } catch (e) { toast.error(errMsg(e)); } }}>Match from emails</Button><UploadDialog onDone={refresh} /></div>} />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard label="Unmatched" value={inr(g("unmatched").amount)} hint={`${g("unmatched").count} receipts`} tone={g("unmatched").count ? "warning" : "default"} />
         <StatCard label="Matched" value={inr(g("matched").amount)} hint={`${g("matched").count} receipts`} tone="positive" />
