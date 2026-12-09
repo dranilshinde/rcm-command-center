@@ -30,3 +30,4 @@
 - Sidebar groups follow eight post-discharge RCM stages in app-shell NAV; people, staff invites and admin invitations live as tabs on /team (old /users, /team-members, /invitations 301-redirect) so admins have one place.
 - Government scheme query replies mask personal identifiers in the browser (src/lib/dpdp-shield.ts) before AI drafting; the server rejects text that still looks identifying and drafts save only as claim notes, so no raw identifiers reach the AI provider and nothing is sent to portals.
 - Government document checklists persist on claims under existing RLS; a database trigger enforces submission completeness for recognised payers and selected schemes, preventing alternate writers from bypassing the UI. Keep scheme_required_documents aligned with scheme-deficiency-domain.ts.
+- Submission dossiers are built by pure src/lib/scheme-dossier.ts from the saved checklist only, so the printed index always matches what the submission gate enforces.

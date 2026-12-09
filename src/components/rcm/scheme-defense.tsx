@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, Sparkles, ClipboardCopy, Save, Printer } from "lucide-react";
+import { ShieldCheck, Sparkles, ClipboardCopy, Save, Printer, FileStack } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -13,10 +13,13 @@ import { saveSchemeChecklist } from "@/lib/scheme-checklist.functions";
 import { rehydrate, shield } from "@/lib/dpdp-shield";
 import { SCENARIOS, SCHEMES, checklist, readiness, detectScheme, type SchemeChecklist, type Scenario, type Scheme } from "@/lib/scheme-deficiency-domain";
 import { errMsg } from "./claims-ui";
+import { dossierHtml } from "@/lib/scheme-dossier";
 
-type Props = { claimId: string; claimCode: string; patientName: string | null; doctorName: string | null; openQuery: string | null; savedChecklist: SchemeChecklist | null; payer: string };
+export type DossierClaim = { externalClaimNo?: string | null; hospital?: string | null; claimedAmount?: number | null; approvedAmount?: number | null };
 
-export function SchemeDefense({ claimId, claimCode, patientName, doctorName, openQuery, savedChecklist, payer }: Props) {
+type Props = { claimId: string; claimCode: string; patientName: string | null; doctorName: string | null; openQuery: string | null; savedChecklist: SchemeChecklist | null; payer: string; dossier?: DossierClaim };
+
+export function SchemeDefense({ claimId, claimCode, patientName, doctorName, openQuery, savedChecklist, payer, dossier }: Props) {
   const expectedScheme = detectScheme(payer);
   const [scheme, setScheme] = useState<Scheme>(expectedScheme ?? savedChecklist?.scheme ?? "pmjay");
   const [scenario, setScenario] = useState<Scenario>(savedChecklist?.scenario ?? "surgical");
@@ -79,6 +82,13 @@ export function SchemeDefense({ claimId, claimCode, patientName, doctorName, ope
     w.document.body.appendChild(pre); w.print();
   }
 
+  function packDossier() {
+    if (!savedChecklist || dirty) { toast.error("Save the document checklist first — the dossier uses the saved record."); return; }
+    const w = window.open("", "_blank"); if (!w) { toast.error("Allow pop-ups to open the dossier."); return; }
+    w.document.write(dossierHtml({ claimCode, patient: patientName, payer, ...dossier, checklist: savedChecklist }));
+    w.document.close(); w.focus(); w.print();
+  }
+
   return (
     <section className="mb-4 rounded-md border bg-card p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -94,6 +104,7 @@ export function SchemeDefense({ claimId, claimCode, patientName, doctorName, ope
           <div className="mb-1 text-[12px] text-muted-foreground">Documents ready: <b className={ready.missing.length ? "text-risk" : "text-positive"}>{ready.done}/{ready.total}</b> · {dirty ? "Unsaved changes" : savedChecklist ? "Saved on claim" : "Not yet saved"}</div>
           <ul className="space-y-1 text-[13px]">{items.map((i) => <li key={i}><label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" disabled={savingChecklist} checked={done.has(i)} onChange={() => toggle(i)} /><span className={done.has(i) ? "text-muted-foreground line-through" : ""}>{i}</span></label></li>)}</ul>
           <Button className="mt-3" size="sm" variant="outline" disabled={savingChecklist || (!dirty && !!savedChecklist)} onClick={persistChecklist}><Save className="mr-1 size-4" />{savingChecklist ? "Saving…" : "Save document checklist"}</Button>
+          <Button className="ml-2 mt-3" size="sm" variant="outline" disabled={!savedChecklist || dirty} onClick={packDossier}><FileStack className="mr-1 size-4" />Submission dossier (PDF)</Button>
           <p className="mt-2 text-[12px] text-muted-foreground">Hospital working checklist; verify requirements and conditional documents against current scheme guidance before confirming.</p>
         </div>
         <div className="space-y-2">

@@ -79,7 +79,7 @@ function ClaimPage() {
       </div>
 
       <ClaimAdvisor key={c.id} claim={c} queries={data.queries} tasks={data.tasks} followups={data.followups} history={data.history} payer={a.tpas?.name ?? a.insurers?.name ?? "Payer claims review team"} />
-      <SchemeDefense key={`sd-${c.id}-${c.scheme_checklist?.updated_at ?? "new"}`} claimId={c.id} claimCode={c.claim_code} patientName={c.patients?.full_name ?? null} doctorName={a.treating_doctor ?? null} openQuery={data.queries.find((q: any) => q.status === "open")?.query_text ?? null} savedChecklist={c.scheme_checklist ?? null} payer={`${a.insurers?.name ?? ""} ${a.tpas?.name ?? ""}`} />
+      <SchemeDefense key={`sd-${c.id}-${c.scheme_checklist?.updated_at ?? "new"}`} claimId={c.id} claimCode={c.claim_code} patientName={c.patients?.full_name ?? null} doctorName={a.treating_doctor ?? null} openQuery={data.queries.find((q: any) => q.status === "open")?.query_text ?? null} savedChecklist={c.scheme_checklist ?? null} payer={`${a.insurers?.name ?? ""} ${a.tpas?.name ?? ""}`} dossier={{ externalClaimNo: c.external_claim_no, hospital: c.hospitals?.name ?? null, claimedAmount: c.claimed_amount, approvedAmount: c.approved_amount }} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
