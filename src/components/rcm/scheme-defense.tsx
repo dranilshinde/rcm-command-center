@@ -14,6 +14,7 @@ import { rehydrate, shield } from "@/lib/dpdp-shield";
 import { SCENARIOS, SCHEMES, checklist, readiness, detectScheme, type SchemeChecklist, type Scenario, type Scheme } from "@/lib/scheme-deficiency-domain";
 import { errMsg } from "./claims-ui";
 import { dossierHtml } from "@/lib/scheme-dossier";
+import { DossierPackager } from "./dossier-packager";
 
 export type DossierClaim = { externalClaimNo?: string | null; hospital?: string | null; claimedAmount?: number | null; approvedAmount?: number | null };
 
@@ -104,7 +105,8 @@ export function SchemeDefense({ claimId, claimCode, patientName, doctorName, ope
           <div className="mb-1 text-[12px] text-muted-foreground">Documents ready: <b className={ready.missing.length ? "text-risk" : "text-positive"}>{ready.done}/{ready.total}</b> · {dirty ? "Unsaved changes" : savedChecklist ? "Saved on claim" : "Not yet saved"}</div>
           <ul className="space-y-1 text-[13px]">{items.map((i) => <li key={i}><label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" disabled={savingChecklist} checked={done.has(i)} onChange={() => toggle(i)} /><span className={done.has(i) ? "text-muted-foreground line-through" : ""}>{i}</span></label></li>)}</ul>
           <Button className="mt-3" size="sm" variant="outline" disabled={savingChecklist || (!dirty && !!savedChecklist)} onClick={persistChecklist}><Save className="mr-1 size-4" />{savingChecklist ? "Saving…" : "Save document checklist"}</Button>
-          <Button className="ml-2 mt-3" size="sm" variant="outline" disabled={!savedChecklist || dirty} onClick={packDossier}><FileStack className="mr-1 size-4" />Submission dossier (PDF)</Button>
+          <Button className="ml-2 mt-3" size="sm" variant="outline" disabled={!savedChecklist || dirty} onClick={packDossier}><FileStack className="mr-1 size-4" />Print index sheet</Button>
+          {savedChecklist ? <DossierPackager disabled={dirty} input={{ claimCode, patient: patientName, payer, ...dossier, checklist: savedChecklist }} /> : null}
           <p className="mt-2 text-[12px] text-muted-foreground">Hospital working checklist; verify requirements and conditional documents against current scheme guidance before confirming.</p>
         </div>
         <div className="space-y-2">
