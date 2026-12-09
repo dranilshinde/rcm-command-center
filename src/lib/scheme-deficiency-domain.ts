@@ -33,3 +33,23 @@ export function readiness(items: string[], done: Set<string>): { done: number; t
   const missing = items.filter((i) => !done.has(i));
   return { done: items.length - missing.length, total: items.length, missing };
 }
+
+export type SchemeChecklist = { scheme: Scheme; scenario: Scenario; completed: string[]; updated_at?: string; verified_by?: string };
+
+export function detectScheme(payer: string): Scheme | null {
+  if (/\b(cghs)\b/i.test(payer)) return "cghs";
+  if (/\b(echs)\b/i.test(payer)) return "echs";
+  if (/pm[ -]?jay|ayushman|pradhan mantri/i.test(payer)) return "pmjay";
+  return null;
+}
+
+export function submissionGate(saved: SchemeChecklist | null | undefined, payer: string) {
+  const expected = detectScheme(payer);
+  const scheme = expected ?? saved?.scheme;
+  if (!scheme || !["pmjay", "cghs", "echs"].includes(scheme)) return { blocked: false, missing: [] as string[] };
+  if (!saved || saved.scheme !== scheme || !(saved.scenario in SCENARIOS)) {
+    return { blocked: true, missing: [`Save the ${SCHEMES[scheme]} document checklist first`] };
+  }
+  const missing = readiness(checklist(scheme, saved.scenario), new Set(saved.completed)).missing;
+  return { blocked: missing.length > 0, missing };
+}

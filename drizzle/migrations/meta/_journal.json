@@ -64,6 +64,13 @@
       "when": 1796320460181,
       "tag": "0008_email_folder_sync_and_reviewed_apply",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796819652975,
+      "tag": "0009_strict_scheme_submission_gate",
+      "breakpoints": true
     }
   ]
 }

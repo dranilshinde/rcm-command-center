@@ -14,6 +14,7 @@ type Sb = SupabaseClient<Database>;
 const PAGE = 25;
 
 function friendly(message: string, label = "record") {
+  if (message.startsWith("Government scheme submission blocked:")) return message;
   if (message.includes("duplicate key")) return `That ${label} already exists in this hospital.`;
   if (message.includes("row-level security") || message.includes("permission denied"))
     return "You do not have permission to do this for this hospital.";

@@ -9,16 +9,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { addClaimNote } from "@/lib/claims.functions";
 import { draftQueryDefense } from "@/lib/query-defense.functions";
+import { saveSchemeChecklist } from "@/lib/scheme-checklist.functions";
 import { rehydrate, shield } from "@/lib/dpdp-shield";
-import { SCENARIOS, SCHEMES, checklist, readiness, type Scenario, type Scheme } from "@/lib/scheme-deficiency-domain";
+import { SCENARIOS, SCHEMES, checklist, readiness, detectScheme, type SchemeChecklist, type Scenario, type Scheme } from "@/lib/scheme-deficiency-domain";
 import { errMsg } from "./claims-ui";
 
-type Props = { claimId: string; claimCode: string; patientName: string | null; doctorName: string | null; openQuery: string | null };
+type Props = { claimId: string; claimCode: string; patientName: string | null; doctorName: string | null; openQuery: string | null; savedChecklist: SchemeChecklist | null; payer: string };
 
-export function SchemeDefense({ claimId, claimCode, patientName, doctorName, openQuery }: Props) {
-  const [scheme, setScheme] = useState<Scheme>("pmjay");
-  const [scenario, setScenario] = useState<Scenario>("surgical");
-  const [done, setDone] = useState<Set<string>>(new Set());
+export function SchemeDefense({ claimId, claimCode, patientName, doctorName, openQuery, savedChecklist, payer }: Props) {
+  const expectedScheme = detectScheme(payer);
+  const [scheme, setScheme] = useState<Scheme>(expectedScheme ?? savedChecklist?.scheme ?? "pmjay");
+  const [scenario, setScenario] = useState<Scenario>(savedChecklist?.scenario ?? "surgical");
+  const [done, setDone] = useState<Set<string>>(new Set(savedChecklist?.completed ?? []));
+  const [savingChecklist, setSavingChecklist] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const saveChecklistFn = useServerFn(saveSchemeChecklist);
   const [query, setQuery] = useState(openQuery ?? "");
   const [clinical, setClinical] = useState("");
   const [draft, setDraft] = useState<string | null>(null);
@@ -34,7 +39,17 @@ export function SchemeDefense({ claimId, claimCode, patientName, doctorName, ope
   const cl = useMemo(() => shield(clinical, names), [clinical, patientName, doctorName]);
   const maskedCount = Object.values(q.counts).concat(Object.values(cl.counts)).reduce((a, b) => a + b, 0);
 
-  function toggle(i: string) { setDone((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; }); }
+  function toggle(i: string) { setDirty(true); setDone((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n; }); }
+
+  async function persistChecklist() {
+    setSavingChecklist(true);
+    try {
+      await saveChecklistFn({ data: { claimId, scheme, scenario, completed: [...done] } });
+      setDirty(false);
+      await qc.invalidateQueries({ queryKey: ["claim", claimId] });
+      toast.success("Document checklist saved on this claim.");
+    } catch (e) { toast.error(errMsg(e)); } finally { setSavingChecklist(false); }
+  }
 
   async function generate() {
     setBusy(true);
@@ -73,11 +88,13 @@ export function SchemeDefense({ claimId, claimCode, patientName, doctorName, ope
       <div className="grid gap-4 lg:grid-cols-2">
         <div>
           <div className="mb-2 grid grid-cols-2 gap-2">
-            <Select value={scheme} onValueChange={(v) => setScheme(v as Scheme)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(SCHEMES).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select>
-            <Select value={scenario} onValueChange={(v) => setScenario(v as Scenario)}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(SCENARIOS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select>
+            <Select value={scheme} disabled={savingChecklist || !!expectedScheme} onValueChange={(v) => { setScheme(v as Scheme); setDone(new Set()); setDirty(true); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(SCHEMES).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select>
+            <Select value={scenario} disabled={savingChecklist} onValueChange={(v) => { setScenario(v as Scenario); setDone(new Set()); setDirty(true); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(SCENARIOS).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent></Select>
           </div>
-          <div className="mb-1 text-[12px] text-muted-foreground">Documents ready: <b className={ready.missing.length ? "text-risk" : "text-positive"}>{ready.done}/{ready.total}</b> · tick what is on file (not saved; working checklist)</div>
-          <ul className="space-y-1 text-[13px]">{items.map((i) => <li key={i}><label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" checked={done.has(i)} onChange={() => toggle(i)} /><span className={done.has(i) ? "text-muted-foreground line-through" : ""}>{i}</span></label></li>)}</ul>
+          <div className="mb-1 text-[12px] text-muted-foreground">Documents ready: <b className={ready.missing.length ? "text-risk" : "text-positive"}>{ready.done}/{ready.total}</b> · {dirty ? "Unsaved changes" : savedChecklist ? "Saved on claim" : "Not yet saved"}</div>
+          <ul className="space-y-1 text-[13px]">{items.map((i) => <li key={i}><label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5" disabled={savingChecklist} checked={done.has(i)} onChange={() => toggle(i)} /><span className={done.has(i) ? "text-muted-foreground line-through" : ""}>{i}</span></label></li>)}</ul>
+          <Button className="mt-3" size="sm" variant="outline" disabled={savingChecklist || (!dirty && !!savedChecklist)} onClick={persistChecklist}><Save className="mr-1 size-4" />{savingChecklist ? "Saving…" : "Save document checklist"}</Button>
+          <p className="mt-2 text-[12px] text-muted-foreground">Hospital working checklist; verify requirements and conditional documents against current scheme guidance before confirming.</p>
         </div>
         <div className="space-y-2">
           <Label>Query raised by scheme / CPD</Label>

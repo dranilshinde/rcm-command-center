@@ -18,6 +18,7 @@ import { LogFollowupDialog, OUTCOME_LABEL } from "@/components/rcm/followup-dial
 import { assigneesQuery, claimDetailQuery } from "@/lib/claims-queries";
 import { ClaimAdvisor } from "@/components/rcm/claim-advisor";
 import { SchemeDefense } from "@/components/rcm/scheme-defense";
+import { submissionGate } from "@/lib/scheme-deficiency-domain";
 import { ResolveGapDialog } from "@/components/rcm/resolve-gap-dialog";
 import { outstandingAmount } from "@/lib/rcm-definitions";
 
@@ -47,6 +48,7 @@ function ClaimPage() {
   const { data } = useSuspenseQuery(claimDetailQuery(claimId));
   const c = data.claim;
   const a = c.admissions ?? {};
+  const schemeGate = submissionGate(c.scheme_checklist, `${a.insurers?.name ?? ""} ${a.tpas?.name ?? ""}`);
   const [action, setAction] = useState<ClaimAction | null>(null);
   const [payOpen, setPayOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -77,7 +79,7 @@ function ClaimPage() {
       </div>
 
       <ClaimAdvisor key={c.id} claim={c} queries={data.queries} tasks={data.tasks} followups={data.followups} history={data.history} payer={a.tpas?.name ?? a.insurers?.name ?? "Payer claims review team"} />
-      <SchemeDefense key={`sd-${c.id}`} claimId={c.id} claimCode={c.claim_code} patientName={c.patients?.full_name ?? null} doctorName={a.treating_doctor ?? null} openQuery={data.queries.find((q: any) => q.status === "open")?.query_text ?? null} />
+      <SchemeDefense key={`sd-${c.id}-${c.scheme_checklist?.updated_at ?? "new"}`} claimId={c.id} claimCode={c.claim_code} patientName={c.patients?.full_name ?? null} doctorName={a.treating_doctor ?? null} openQuery={data.queries.find((q: any) => q.status === "open")?.query_text ?? null} savedChecklist={c.scheme_checklist ?? null} payer={`${a.insurers?.name ?? ""} ${a.tpas?.name ?? ""}`} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
@@ -189,7 +191,7 @@ function ClaimPage() {
         </div>
       </div>
 
-      {action ? <ActionDialog claimId={c.id} action={action} approvedDefault={Number(c.claimed_amount)} readiness={Number(c.readiness_score ?? 0)} onClose={() => setAction(null)} /> : null}
+      {action ? <ActionDialog claimId={c.id} action={action} approvedDefault={Number(c.claimed_amount)} readiness={Number(c.readiness_score ?? 0)} schemeGate={schemeGate} onClose={() => setAction(null)} /> : null}
       {payOpen ? <PaymentDialog claimId={c.id} remaining={outstandingAmount(c)} onClose={() => setPayOpen(false)} /> : null}
       {editOpen ? <EditDialog c={c} onClose={() => setEditOpen(false)} /> : null}
     </div>
@@ -233,7 +235,7 @@ function AssignControl({ claimId, hospitalId, current }: { claimId: string; hosp
   );
 }
 
-function ActionDialog({ claimId, action, approvedDefault, readiness, onClose }: { claimId: string; action: ClaimAction; approvedDefault: number; readiness: number; onClose: () => void }) {
+function ActionDialog({ claimId, action, approvedDefault, readiness, schemeGate, onClose }: { claimId: string; action: ClaimAction; approvedDefault: number; readiness: number; schemeGate: { blocked: boolean; missing: string[] }; onClose: () => void }) {
   const qc = useQueryClient();
   const run = useServerFn(runClaimAction);
   const [note, setNote] = useState("");
@@ -255,6 +257,7 @@ function ActionDialog({ claimId, action, approvedDefault, readiness, onClose }: 
       <DialogContent className="max-w-md">
         <DialogHeader><DialogTitle>{ACTIONS[action].label}</DialogTitle></DialogHeader>
         <div className="space-y-3">
+          {action === "submit" && schemeGate.blocked ? <div className="border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"><p className="font-semibold">Submission blocked — mandatory documents incomplete</p><ul className="mt-2 max-h-48 list-disc overflow-auto pl-5">{schemeGate.missing.map(item => <li key={item}>{item}</li>)}</ul><p className="mt-2">Complete and save the document checklist. No bypass is available.</p></div> : null}
           {action === "submit" ? <div><Label>Payer claim number (optional)</Label><Input value={ext} onChange={(e) => setExt(e.target.value)} /></div> : null}
           {action === "record_query" ? <div><Label>Query category</Label>
             <Select value={cat} onValueChange={setCat}><SelectTrigger><SelectValue /></SelectTrigger>
@@ -264,7 +267,7 @@ function ActionDialog({ claimId, action, approvedDefault, readiness, onClose }: 
           <div><Label>{needsNote ? (action === "deny" || action === "partial_reject" ? "Rejection reason" : action === "reply_query" ? "Reply sent to payer" : "Query from payer") : "Note (optional)"}</Label><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></div>
           {action === "record_query" ? <p className="text-[12px] text-muted-foreground">A “reply to query” task is added to the work queue, due by your query-response SLA for this payer.</p> : null}
         </div>
-        <DialogFooter><Button onClick={go} disabled={busy || (needsNote && !note.trim())}>{busy ? "Saving…" : "Confirm"}</Button></DialogFooter>
+        <DialogFooter><Button onClick={go} disabled={busy || (action === "submit" && schemeGate.blocked) || (needsNote && !note.trim())}>{busy ? "Saving…" : "Confirm"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

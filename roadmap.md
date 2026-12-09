@@ -1,4 +1,5 @@
 # Roadmap (post-discharge scope, audit order)
+- [ ] Government schemes: strict pre-submission gate and persisted claim checklist (current request)
 - [x] A: money defects, pre-auth removal, shared definitions, hourly engine
 - [ ] A: move demo orgs/hospitals/payers out of the first migration into an optional seed file
 - [ ] B: handover import (pending discharged cases) + documents & checklist; replace Discharge Handover screen

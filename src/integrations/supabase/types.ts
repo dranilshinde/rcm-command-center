@@ -976,6 +976,7 @@ export type Database = {
           readiness_gaps: NonNullable<Json>
           readiness_score: number
           reconciled: boolean
+          scheme_checklist: Json | null
           settled_amount: number
           short_payment: number | null
           shortfall_amount: number
@@ -1020,6 +1021,7 @@ export type Database = {
           readiness_gaps?: NonNullable<Json>
           readiness_score?: number
           reconciled?: boolean
+          scheme_checklist?: Json | null
           settled_amount?: number
           short_payment?: never
           shortfall_amount?: number
@@ -1063,6 +1065,7 @@ export type Database = {
           readiness_gaps?: NonNullable<Json>
           readiness_score?: number
           reconciled?: boolean
+          scheme_checklist?: Json | null
           settled_amount?: number
           short_payment?: never
           shortfall_amount?: number
@@ -3839,6 +3842,10 @@ export type Database = {
           _status: string
         }
         Returns: Json
+      }
+      scheme_required_documents: {
+        Args: { _scenario: string; _scheme: string }
+        Returns: string[]
       }
       sla_hours: {
         Args: {
