@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedActionPlansRouteImport } from './routes/_authenticated/action-plans'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
 import { Route as AuthenticatedArRouteImport } from './routes/_authenticated/ar'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
@@ -41,6 +42,11 @@ import { Route as AuthenticatedTeamMembersRouteImport } from './routes/_authenti
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedWorkQueueRouteImport } from './routes/_authenticated/work-queue'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminBroadcastsRouteImport } from './routes/_authenticated/admin.broadcasts'
+import { Route as AuthenticatedAdminFleetRouteImport } from './routes/_authenticated/admin.fleet'
+import { Route as AuthenticatedAdminGovernmentRouteImport } from './routes/_authenticated/admin.government'
+import { Route as AuthenticatedAdminUtilizationRouteImport } from './routes/_authenticated/admin.utilization'
 import { Route as AuthenticatedClaimsIndexRouteImport } from './routes/_authenticated/claims.index'
 import { Route as AuthenticatedClaimsClaimIdRouteImport } from './routes/_authenticated/claims.$claimId'
 import { Route as AuthenticatedHospitalsIndexRouteImport } from './routes/_authenticated/hospitals.index'
@@ -69,6 +75,11 @@ const AuthenticatedActionPlansRoute =
     path: '/action-plans',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedAdmissionsRoute = AuthenticatedAdmissionsRouteImport.update({
   id: '/admissions',
   path: '/admissions',
@@ -218,6 +229,34 @@ const AuthenticatedWorkQueueRoute = AuthenticatedWorkQueueRouteImport.update({
   path: '/work-queue',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminBroadcastsRoute =
+  AuthenticatedAdminBroadcastsRouteImport.update({
+    id: '/broadcasts',
+    path: '/broadcasts',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminFleetRoute = AuthenticatedAdminFleetRouteImport.update({
+  id: '/fleet',
+  path: '/fleet',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
+const AuthenticatedAdminGovernmentRoute =
+  AuthenticatedAdminGovernmentRouteImport.update({
+    id: '/government',
+    path: '/government',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminUtilizationRoute =
+  AuthenticatedAdminUtilizationRouteImport.update({
+    id: '/utilization',
+    path: '/utilization',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedClaimsIndexRoute =
   AuthenticatedClaimsIndexRouteImport.update({
     id: '/claims/',
@@ -264,6 +303,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/action-plans': typeof AuthenticatedActionPlansRoute
+  '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admissions': typeof AuthenticatedAdmissionsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
@@ -292,9 +332,14 @@ export interface FileRoutesByFullPath {
   '/users': typeof AuthenticatedUsersRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/work-queue': typeof AuthenticatedWorkQueueRoute
+  '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
+  '/admin/fleet': typeof AuthenticatedAdminFleetRoute
+  '/admin/government': typeof AuthenticatedAdminGovernmentRoute
+  '/admin/utilization': typeof AuthenticatedAdminUtilizationRoute
   '/claims/$claimId': typeof AuthenticatedClaimsClaimIdRoute
   '/hospitals/$hospitalId': typeof AuthenticatedHospitalsHospitalIdRoute
   '/api/public/mailbox-return': typeof ApiPublicMailboxReturnRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
   '/claims/': typeof AuthenticatedClaimsIndexRoute
   '/hospitals/': typeof AuthenticatedHospitalsIndexRoute
   '/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
@@ -332,9 +377,14 @@ export interface FileRoutesByTo {
   '/users': typeof AuthenticatedUsersRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/work-queue': typeof AuthenticatedWorkQueueRoute
+  '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
+  '/admin/fleet': typeof AuthenticatedAdminFleetRoute
+  '/admin/government': typeof AuthenticatedAdminGovernmentRoute
+  '/admin/utilization': typeof AuthenticatedAdminUtilizationRoute
   '/claims/$claimId': typeof AuthenticatedClaimsClaimIdRoute
   '/hospitals/$hospitalId': typeof AuthenticatedHospitalsHospitalIdRoute
   '/api/public/mailbox-return': typeof ApiPublicMailboxReturnRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
   '/claims': typeof AuthenticatedClaimsIndexRoute
   '/hospitals': typeof AuthenticatedHospitalsIndexRoute
   '/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
@@ -346,6 +396,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/action-plans': typeof AuthenticatedActionPlansRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
   '/_authenticated/ar': typeof AuthenticatedArRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
@@ -374,9 +425,14 @@ export interface FileRoutesById {
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/work-queue': typeof AuthenticatedWorkQueueRoute
+  '/_authenticated/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
+  '/_authenticated/admin/fleet': typeof AuthenticatedAdminFleetRoute
+  '/_authenticated/admin/government': typeof AuthenticatedAdminGovernmentRoute
+  '/_authenticated/admin/utilization': typeof AuthenticatedAdminUtilizationRoute
   '/_authenticated/claims/$claimId': typeof AuthenticatedClaimsClaimIdRoute
   '/_authenticated/hospitals/$hospitalId': typeof AuthenticatedHospitalsHospitalIdRoute
   '/api/public/mailbox-return': typeof ApiPublicMailboxReturnRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/claims/': typeof AuthenticatedClaimsIndexRoute
   '/_authenticated/hospitals/': typeof AuthenticatedHospitalsIndexRoute
   '/_authenticated/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
@@ -388,6 +444,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/action-plans'
+    | '/admin'
     | '/admissions'
     | '/ar'
     | '/audit'
@@ -416,9 +473,14 @@ export interface FileRouteTypes {
     | '/users'
     | '/welcome'
     | '/work-queue'
+    | '/admin/broadcasts'
+    | '/admin/fleet'
+    | '/admin/government'
+    | '/admin/utilization'
     | '/claims/$claimId'
     | '/hospitals/$hospitalId'
     | '/api/public/mailbox-return'
+    | '/admin/'
     | '/claims/'
     | '/hospitals/'
     | '/payers/$kind/$payerId'
@@ -456,9 +518,14 @@ export interface FileRouteTypes {
     | '/users'
     | '/welcome'
     | '/work-queue'
+    | '/admin/broadcasts'
+    | '/admin/fleet'
+    | '/admin/government'
+    | '/admin/utilization'
     | '/claims/$claimId'
     | '/hospitals/$hospitalId'
     | '/api/public/mailbox-return'
+    | '/admin'
     | '/claims'
     | '/hospitals'
     | '/payers/$kind/$payerId'
@@ -469,6 +536,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/action-plans'
+    | '/_authenticated/admin'
     | '/_authenticated/admissions'
     | '/_authenticated/ar'
     | '/_authenticated/audit'
@@ -497,9 +565,14 @@ export interface FileRouteTypes {
     | '/_authenticated/users'
     | '/_authenticated/welcome'
     | '/_authenticated/work-queue'
+    | '/_authenticated/admin/broadcasts'
+    | '/_authenticated/admin/fleet'
+    | '/_authenticated/admin/government'
+    | '/_authenticated/admin/utilization'
     | '/_authenticated/claims/$claimId'
     | '/_authenticated/hospitals/$hospitalId'
     | '/api/public/mailbox-return'
+    | '/_authenticated/admin/'
     | '/_authenticated/claims/'
     | '/_authenticated/hospitals/'
     | '/_authenticated/payers/$kind/$payerId'
@@ -542,6 +615,13 @@ declare module '@tanstack/react-router' {
       path: '/action-plans'
       fullPath: '/action-plans'
       preLoaderRoute: typeof AuthenticatedActionPlansRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admissions': {
@@ -740,6 +820,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWorkQueueRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/broadcasts': {
+      id: '/_authenticated/admin/broadcasts'
+      path: '/broadcasts'
+      fullPath: '/admin/broadcasts'
+      preLoaderRoute: typeof AuthenticatedAdminBroadcastsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/fleet': {
+      id: '/_authenticated/admin/fleet'
+      path: '/fleet'
+      fullPath: '/admin/fleet'
+      preLoaderRoute: typeof AuthenticatedAdminFleetRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/government': {
+      id: '/_authenticated/admin/government'
+      path: '/government'
+      fullPath: '/admin/government'
+      preLoaderRoute: typeof AuthenticatedAdminGovernmentRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/utilization': {
+      id: '/_authenticated/admin/utilization'
+      path: '/utilization'
+      fullPath: '/admin/utilization'
+      preLoaderRoute: typeof AuthenticatedAdminUtilizationRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/claims/': {
       id: '/_authenticated/claims/'
       path: '/claims'
@@ -792,6 +907,25 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminBroadcastsRoute: typeof AuthenticatedAdminBroadcastsRoute
+  AuthenticatedAdminFleetRoute: typeof AuthenticatedAdminFleetRoute
+  AuthenticatedAdminGovernmentRoute: typeof AuthenticatedAdminGovernmentRoute
+  AuthenticatedAdminUtilizationRoute: typeof AuthenticatedAdminUtilizationRoute
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+}
+
+const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminBroadcastsRoute: AuthenticatedAdminBroadcastsRoute,
+  AuthenticatedAdminFleetRoute: AuthenticatedAdminFleetRoute,
+  AuthenticatedAdminGovernmentRoute: AuthenticatedAdminGovernmentRoute,
+  AuthenticatedAdminUtilizationRoute: AuthenticatedAdminUtilizationRoute,
+  AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+}
+
+const AuthenticatedAdminRouteWithChildren =
+  AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
+
 interface AuthenticatedPayersRouteChildren {
   AuthenticatedPayersKindPayerIdRoute: typeof AuthenticatedPayersKindPayerIdRoute
 }
@@ -805,6 +939,7 @@ const AuthenticatedPayersRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedActionPlansRoute: typeof AuthenticatedActionPlansRoute
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAdmissionsRoute: typeof AuthenticatedAdmissionsRoute
   AuthenticatedArRoute: typeof AuthenticatedArRoute
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
@@ -841,6 +976,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedActionPlansRoute: AuthenticatedActionPlansRoute,
+  AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAdmissionsRoute: AuthenticatedAdmissionsRoute,
   AuthenticatedArRoute: AuthenticatedArRoute,
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,

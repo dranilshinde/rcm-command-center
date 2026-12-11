@@ -71,6 +71,20 @@
       "when": 1796819652975,
       "tag": "0009_strict_scheme_submission_gate",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796979007046,
+      "tag": "0010_platform_command_tower",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796979058402,
+      "tag": "0011_align_tower_readiness",
+      "breakpoints": true
     }
   ]
 }

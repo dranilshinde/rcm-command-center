@@ -23,3 +23,9 @@
 - [x] CXO Payer Negotiation Dossier: hospital/payer/date scope, settlement evidence, recovery agenda, balance-conflict checks, claim annexure and printable meeting pack; populated signed-in report and database totals verified
 - [x] Sprint 1: 1-to-N bulk UTR split (annexure paste) and zero-variance gap resolution (PPN discount, patient share, dispute, write-off)
 - [x] Executive Companion: hospital-scoped collections, departments, operational risk, trends and accountable claim next steps; signed-in 820-claim totals and 786-payment cash/TDS verified, named payer/claim scope, unknown-name guards, print controls and mobile layout checked. Live microphone recognition remains browser/device-dependent.
+
+## Platform Command Tower
+- [x] Separate Super Admin home/navigation from hospital desks
+- [x] Real aggregate departmental pulse, government gate and utilization
+- [x] Paginated hospital fleet and in-app broadcasts/activation campaigns
+- [x] Verify signed-in admin/staff access, publication/readback and mobile layout

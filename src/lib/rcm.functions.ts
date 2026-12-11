@@ -33,6 +33,7 @@ export type SessionContext = {
   roles: { key: string; name: string }[];
   permissions: string[];
   isSuperAdmin: boolean;
+  hospitalTotal: number;
   hospitals: {
     id: string;
     name: string;
@@ -73,24 +74,27 @@ export const getSessionContext = createServerFn({ method: "GET" })
       permissions = (perms ?? []) as string[];
     }
 
-    const { data: hospitals } = await sb
+    const isSuperAdmin = roles.some((r) => r.key === "super_admin");
+    const { data: hospitals, count: hospitalTotal } = await sb
       .from("hospitals")
-      .select("id, name, code, city, state, status, hospital_group_id")
+      .select("id, name, code, city, state, status, hospital_group_id", { count: "exact" })
       .is("deleted_at", null)
-      .order("name");
+      .order("name").order("id")
+      .limit(isSuperAdmin ? 25 : 1000);
 
     const { data: groups } = await sb
       .from("hospital_groups")
       .select("id, name, code")
       .is("deleted_at", null)
-      .order("name");
+      .order("name").limit(isSuperAdmin ? 25 : 1000);
 
     return {
       userId,
       profile: profile ?? null,
       roles,
       permissions,
-      isSuperAdmin: roles.some((r) => r.key === "super_admin"),
+      isSuperAdmin,
+      hospitalTotal: hospitalTotal ?? 0,
       hospitals: hospitals ?? [],
       groups: groups ?? [],
     };

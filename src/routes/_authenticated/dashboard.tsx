@@ -1,22 +1,29 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { PageHeader, StatCard, StatusChip } from "@/components/rcm/app-shell";
 import { sessionQuery, statsQuery } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  loader: ({ context }) =>
-    Promise.all([
-      context.queryClient.ensureQueryData(statsQuery),
-      context.queryClient.ensureQueryData(sessionQuery),
-    ]),
+  loader: async ({ context }) => {
+    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    if (session.isSuperAdmin) throw redirect({ to: "/admin" });
+    await context.queryClient.ensureQueryData(statsQuery);
+  },
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { title: "Dashboard — RCM Buddy" },
-      { name: "description", content: "Platform foundation overview: hospitals, branches, teams, users and onboarding progress." },
+      {
+        name: "description",
+        content:
+          "Platform foundation overview: hospitals, branches, teams, users and onboarding progress.",
+      },
       { property: "og:title", content: "Dashboard — RCM Buddy" },
-      { property: "og:description", content: "Platform foundation overview across your hospital network." },
+      {
+        property: "og:description",
+        content: "Platform foundation overview across your hospital network.",
+      },
     ],
   }),
   component: Dashboard,
@@ -34,10 +41,27 @@ function Dashboard() {
       />
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Hospital groups" value={stats.groups} hint="Across all customer organisations" />
-        <StatCard label="Hospitals" value={stats.hospitals} hint={`${stats.activeHospitals} live, ${stats.onboarding} onboarding`} />
-        <StatCard label="Branches" value={stats.branches} hint={`${stats.departments} departments`} />
-        <StatCard label="Users" value={stats.users} hint={`${stats.teams} teams configured`} tone="positive" />
+        <StatCard
+          label="Hospital groups"
+          value={stats.groups}
+          hint="Across all customer organisations"
+        />
+        <StatCard
+          label="Hospitals"
+          value={stats.hospitals}
+          hint={`${stats.activeHospitals} live, ${stats.onboarding} onboarding`}
+        />
+        <StatCard
+          label="Branches"
+          value={stats.branches}
+          hint={`${stats.departments} departments`}
+        />
+        <StatCard
+          label="Users"
+          value={stats.users}
+          hint={`${stats.teams} teams configured`}
+          tone="positive"
+        />
       </section>
 
       <section className="mt-6 grid gap-4 lg:grid-cols-3">
@@ -60,9 +84,16 @@ function Dashboard() {
               </thead>
               <tbody>
                 {session.hospitals.slice(0, 8).map((h) => (
-                  <tr key={h.id} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
+                  <tr
+                    key={h.id}
+                    className="border-b border-border/60 last:border-0 hover:bg-muted/40"
+                  >
                     <td className="py-2 pr-3">
-                      <Link to="/hospitals/$hospitalId" params={{ hospitalId: h.id }} className="hover:underline">
+                      <Link
+                        to="/hospitals/$hospitalId"
+                        params={{ hospitalId: h.id }}
+                        className="hover:underline"
+                      >
                         {h.name}
                       </Link>
                     </td>
@@ -90,7 +121,10 @@ function Dashboard() {
             <h2 className="text-sm font-semibold">Onboarding progress</h2>
             <p className="tnum mt-2 text-3xl font-semibold">{stats.onboardingProgress}%</p>
             <div className="mt-2 h-2 w-full overflow-hidden rounded bg-muted">
-              <div className="h-full rounded bg-primary" style={{ width: `${stats.onboardingProgress}%` }} />
+              <div
+                className="h-full rounded bg-primary"
+                style={{ width: `${stats.onboardingProgress}%` }}
+              />
             </div>
             <p className="mt-2 text-[12px] text-muted-foreground">
               Across all onboarding checklists in your network.
@@ -108,7 +142,6 @@ function Dashboard() {
           </div>
         </div>
       </section>
-
     </div>
   );
 }

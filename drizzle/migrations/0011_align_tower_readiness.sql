@@ -1,0 +1,2 @@
+CREATE INDEX platform_broadcasts_target_group_idx ON public.platform_broadcasts(target_group_id);
+DO $$ BEGIN EXECUTE replace(pg_get_functiondef('public.platform_pulse()'::regprocedure), '''ready_for_submission''', '''ready'''); END $$;

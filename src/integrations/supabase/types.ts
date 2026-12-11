@@ -2356,6 +2356,7 @@ export type Database = {
         Row: {
           body: string | null
           branch_id: string | null
+          broadcast_id: string | null
           category: string
           created_at: string
           hospital_id: string | null
@@ -2371,6 +2372,7 @@ export type Database = {
         Insert: {
           body?: string | null
           branch_id?: string | null
+          broadcast_id?: string | null
           category?: string
           created_at?: string
           hospital_id?: string | null
@@ -2385,6 +2387,7 @@ export type Database = {
         Update: {
           body?: string | null
           branch_id?: string | null
+          broadcast_id?: string | null
           category?: string
           created_at?: string
           hospital_id?: string | null
@@ -2402,6 +2405,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_broadcast_id_fkey"
+            columns: ["broadcast_id"]
+            isOneToOne: false
+            referencedRelation: "platform_broadcasts"
             referencedColumns: ["id"]
           },
           {
@@ -2669,6 +2679,63 @@ export type Database = {
           module?: string
         }
         Relationships: []
+      }
+      platform_broadcasts: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          published_at: string | null
+          severity: string
+          status: string
+          target_activity: string
+          target_group_id: string | null
+          target_role: string | null
+          target_state: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          id?: string
+          kind?: string
+          published_at?: string | null
+          severity?: string
+          status?: string
+          target_activity?: string
+          target_group_id?: string | null
+          target_role?: string | null
+          target_state?: string | null
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          published_at?: string | null
+          severity?: string
+          status?: string
+          target_activity?: string
+          target_group_id?: string | null
+          target_role?: string | null
+          target_state?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "platform_broadcasts_target_group_id_fkey"
+            columns: ["target_group_id"]
+            isOneToOne: false
+            referencedRelation: "hospital_groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       preauths: {
         Row: {
@@ -3812,6 +3879,22 @@ export type Database = {
       pick_spoc: {
         Args: { _hosp: string; _ins: string; _level: number; _tpa: string }
         Returns: string
+      }
+      platform_broadcast_history: { Args: { _page?: number }; Returns: Json }
+      platform_fleet: {
+        Args: {
+          _activity?: string
+          _page?: number
+          _search?: string
+          _state?: string
+          _status?: string
+        }
+        Returns: Json
+      }
+      platform_pulse: { Args: Record<PropertyKey, never>; Returns: Json }
+      publish_platform_broadcast: {
+        Args: { _confirm?: boolean; _id: string }
+        Returns: Json
       }
       reconcile_receipt: {
         Args: { _claim: string; _receipt: string; _tds: number }

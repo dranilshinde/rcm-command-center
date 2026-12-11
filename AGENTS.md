@@ -32,3 +32,6 @@
 - Government document checklists persist on claims under existing RLS; a database trigger enforces submission completeness for recognised payers and selected schemes, preventing alternate writers from bypassing the UI. Keep scheme_required_documents aligned with scheme-deficiency-domain.ts.
 - Submission dossiers are built by pure src/lib/scheme-dossier.ts from the saved checklist only, so the printed index always matches what the submission gate enforces.
 - Combined dossier PDFs are assembled in the browser with pdf-lib (src/lib/dossier-pdf.ts); attached clinical files are never uploaded, so no new patient-document storage is created.
+- Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
+- Platform announcements publish atomically into hospital-scoped notification inboxes; draft audiences are previewed, published messages are immutable, and reads are counted from notification acknowledgements.
+- Super Admin session context carries an exact hospital count and only a small hospital/group preview; the platform fleet uses independent server-side pagination to avoid browser-wide network loads.

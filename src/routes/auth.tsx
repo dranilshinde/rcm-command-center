@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { platformHome } from "@/lib/platform-admin";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -16,7 +17,10 @@ export const Route = createFileRoute("/auth")({
       { title: "Sign in — RCM Buddy" },
       { name: "description", content: "Sign in to the RCM Buddy hospital revenue cycle console." },
       { property: "og:title", content: "Sign in — RCM Buddy" },
-      { property: "og:description", content: "Sign in to the RCM Buddy hospital revenue cycle console." },
+      {
+        property: "og:description",
+        content: "Sign in to the RCM Buddy hospital revenue cycle console.",
+      },
     ],
   }),
   component: AuthPage,
@@ -31,9 +35,20 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
+  async function openHome() {
+    const { data: user } = await supabase.auth.getUser();
+    if (!user.user) return;
+    const { data: admin, error } = await supabase.rpc("is_super_admin", { _user_id: user.user.id });
+    if (error) throw new Error("Your account access could not be checked. Please retry.");
+    await navigate({ to: platformHome(admin === true), replace: true });
+  }
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/dashboard", replace: true });
+      if (data.session)
+        void openHome().catch(() =>
+          setNotice("Your account access could not be checked. Please retry."),
+        );
     });
   }, [navigate]);
 
@@ -54,11 +69,11 @@ function AuthPage() {
           setMode("signin");
           return;
         }
-        navigate({ to: "/dashboard", replace: true });
+        await openHome();
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/dashboard", replace: true });
+        await openHome();
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
@@ -84,11 +99,13 @@ function AuthPage() {
             Every hospital, every branch, every rupee — in one operating system.
           </h2>
           <p className="mt-3 max-w-md text-[14px] text-sidebar-foreground/70">
-            The first account created becomes the platform Super Admin and can set up hospital groups,
-            hospitals, branches, teams and users.
+            The first account created becomes the platform Super Admin and can set up hospital
+            groups, hospitals, branches, teams and users.
           </p>
         </div>
-        <p className="text-[11px] text-sidebar-foreground/45">Synthetic demo data only. No real patient information.</p>
+        <p className="text-[11px] text-sidebar-foreground/45">
+          Synthetic demo data only. No real patient information.
+        </p>
       </div>
 
       <div className="flex flex-1 items-center justify-center px-6 py-12">
@@ -97,7 +114,9 @@ function AuthPage() {
             {mode === "signin" ? "Sign in" : "Create your account"}
           </h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            {mode === "signin" ? "Use your work email address." : "Use your work email address to get started."}
+            {mode === "signin"
+              ? "Use your work email address."
+              : "Use your work email address to get started."}
           </p>
 
           {notice ? (
@@ -110,12 +129,23 @@ function AuthPage() {
             {mode === "signup" ? (
               <div className="space-y-1.5">
                 <Label htmlFor="fullName">Full name</Label>
-                <Input id="fullName" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                <Input
+                  id="fullName"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
               </div>
             ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="email">Work email</Label>
-              <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+              <Input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="password">Password</Label>
