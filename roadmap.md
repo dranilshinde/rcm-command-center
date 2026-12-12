@@ -29,3 +29,7 @@
 - [x] Real aggregate departmental pulse, government gate and utilization
 - [x] Paginated hospital fleet and in-app broadcasts/activation campaigns
 - [x] Verify signed-in admin/staff access, publication/readback and mobile layout
+
+## Mobile home-screen shortcut
+- [x] Add manifest, logo icons and existing-page shortcuts without offline caching
+- [x] Verify 360px/480px phone layout, preview-to-published installation guidance, icons and normal signed-in admin home routing; actual phone installation requires publishing

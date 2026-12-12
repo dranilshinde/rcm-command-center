@@ -35,3 +35,4 @@
 - Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
 - Platform announcements publish atomically into hospital-scoped notification inboxes; draft audiences are previewed, published messages are immutable, and reads are counted from notification acknowledgements.
 - Super Admin session context carries an exact hospital count and only a small hospital/group preview; the platform fleet uses independent server-side pagination to avoid browser-wide network loads.
+- Home-screen support is manifest-only with logo icons and existing protected-page shortcuts; no app-shell worker or offline cache, so previews stay fresh and normal role access applies.

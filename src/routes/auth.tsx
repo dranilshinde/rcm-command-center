@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { platformHome } from "@/lib/platform-admin";
+import { HomeScreenShortcut } from "@/components/rcm/home-screen-shortcut";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -172,6 +173,7 @@ function AuthPage() {
           >
             {mode === "signin" ? "No account yet? Create one" : "Already have an account? Sign in"}
           </button>
+          <HomeScreenShortcut />
         </div>
       </div>
     </div>

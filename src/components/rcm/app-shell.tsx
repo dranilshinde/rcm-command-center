@@ -37,6 +37,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { platformHome } from "@/lib/platform-admin";
+import { HomeScreenShortcut } from "@/components/rcm/home-screen-shortcut";
 
 type NavItem = { label: string; to?: string; icon: typeof Gauge; phase?: number };
 type NavSection = { title: string; items: NavItem[] };
@@ -337,6 +338,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           )}
           <div className="ml-auto flex items-center gap-2">
+            <HomeScreenShortcut compact />
             <span className="hidden rounded border border-border bg-muted px-2 py-1 text-[11px] text-muted-foreground sm:inline">
               {session.hospitalTotal.toLocaleString("en-IN")} hospitals{" "}
               {session.isSuperAdmin ? "in network" : "in scope"}
