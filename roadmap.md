@@ -1,4 +1,5 @@
 # Roadmap (post-discharge scope, audit order)
+
 - [x] Government schemes: strict pre-submission gate and persisted claim checklist; synthetic signed-in save/reload/block/submit flow and direct-write rejection verified
 - [x] A: money defects, pre-auth removal, shared definitions, hourly engine
 - [ ] A: move demo orgs/hospitals/payers out of the first migration into an optional seed file
@@ -25,11 +26,21 @@
 - [x] Executive Companion: hospital-scoped collections, departments, operational risk, trends and accountable claim next steps; signed-in 820-claim totals and 786-payment cash/TDS verified, named payer/claim scope, unknown-name guards, print controls and mobile layout checked. Live microphone recognition remains browser/device-dependent.
 
 ## Platform Command Tower
+
 - [x] Separate Super Admin home/navigation from hospital desks
 - [x] Real aggregate departmental pulse, government gate and utilization
 - [x] Paginated hospital fleet and in-app broadcasts/activation campaigns
 - [x] Verify signed-in admin/staff access, publication/readback and mobile layout
 
 ## Mobile home-screen shortcut
+
 - [x] Add manifest, logo icons and existing-page shortcuts without offline caching
 - [x] Verify 360px/480px phone layout, preview-to-published installation guidance, icons and normal signed-in admin home routing; actual phone installation requires publishing
+
+## Mobile field submission
+
+- [x] Hand-delivery inward reference and receiving-counter capture with required private proof
+- [x] Courier/Speed Post AWB and service capture with required private proof
+- [x] Atomic claim status, submission date, preparation-task, timeline and audit updates
+- [x] Claim-page acknowledgement details and signed proof viewer
+- [x] Verify both signed-in mobile flows, proof readback, permissions and phone layout

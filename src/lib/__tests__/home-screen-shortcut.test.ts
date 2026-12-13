@@ -18,6 +18,7 @@ describe("mobile home-screen access", () => {
   });
   it("only offers shortcuts to existing operational desks", () => {
     expect(manifest.shortcuts.map((shortcut) => shortcut.url)).toEqual([
+      "/field-submission",
       "/work-queue",
       "/claims",
       "/notifications",

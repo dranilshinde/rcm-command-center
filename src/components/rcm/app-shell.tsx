@@ -10,6 +10,7 @@ import {
   FileStack,
   Gauge,
   HeartPulse,
+  Hand,
   Landmark,
   LayoutGrid,
   LineChart,
@@ -64,6 +65,7 @@ const NAV: NavSection[] = [
     title: "3 · Claims & submission",
     items: [
       { label: "Claims", to: "/claims", icon: FileStack },
+      { label: "Field Submission", to: "/field-submission", icon: Hand },
       { label: "Email Review", to: "/email-review", icon: Mail },
     ],
   },

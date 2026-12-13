@@ -253,7 +253,7 @@ export const getClaimDetail = createServerFn({ method: "GET" })
       .select("*, hospitals(name, rohini_id), patients(id, full_name, uhid, phone, member_id), admissions(*, insurers(name), tpas(name)), profiles:assigned_to(id, full_name)")
       .eq("id", data.claimId).maybeSingle();
     if (error || !claim) throw new Error("This claim does not exist or you do not have access to it.");
-    const [history, notes, payments, couriers, tasks, queries, followups, escalations] = await Promise.all([
+    const [history, notes, payments, couriers, tasks, queries, followups, escalations, submissions] = await Promise.all([
       sb.from("claim_status_history").select("*").eq("claim_id", claim.id).order("created_at"),
       sb.from("claim_notes").select("*").eq("claim_id", claim.id).order("created_at"),
       sb.from("claim_payments").select("*").eq("claim_id", claim.id).order("payment_date"),
@@ -262,12 +262,14 @@ export const getClaimDetail = createServerFn({ method: "GET" })
       sb.from("claim_queries").select("*").eq("claim_id", claim.id).order("raised_at", { ascending: false }),
       sb.from("claim_followups").select("*").eq("claim_id", claim.id).order("created_at", { ascending: false }),
       sb.from("escalations").select("*").eq("claim_id", claim.id).order("created_at", { ascending: false }),
+      sb.from("claim_submissions").select("*").eq("claim_id", claim.id).order("submitted_at", { ascending: false }),
     ]);
     return {
       claim: claim as any,
       history: history.data ?? [], notes: notes.data ?? [], payments: payments.data ?? [],
       couriers: couriers.data ?? [], tasks: (tasks.data ?? []) as any[],
       queries: queries.data ?? [], followups: followups.data ?? [], escalations: escalations.data ?? [],
+      submissions: submissions.data ?? [],
     };
   });
 

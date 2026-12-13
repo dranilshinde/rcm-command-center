@@ -2,7 +2,7 @@ import { READINESS_WARN_BELOW } from "@/lib/rcm-definitions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/rcm/app-shell";
 import { Chip, ReadinessBadge, errMsg, fmtDate, todayIso } from "@/components/rcm/claims-ui";
@@ -21,6 +21,7 @@ import { SchemeDefense } from "@/components/rcm/scheme-defense";
 import { submissionGate } from "@/lib/scheme-deficiency-domain";
 import { ResolveGapDialog } from "@/components/rcm/resolve-gap-dialog";
 import { outstandingAmount } from "@/lib/rcm-definitions";
+import { SubmissionProofs } from "@/components/rcm/submission-proofs";
 
 export const Route = createFileRoute("/_authenticated/claims/$claimId")({
   loader: ({ context, params }) => context.queryClient.ensureQueryData(claimDetailQuery(params.claimId)),
@@ -71,6 +72,7 @@ function ClaimPage() {
 
       <div className="mb-4 flex flex-wrap gap-2">
         {available.map((k) => <Button key={k} size="sm" variant={k === "submit" || k === "approve" ? "default" : "outline"} onClick={() => setAction(k)}>{ACTIONS[k].label}</Button>)}
+        {["draft", "ready"].includes(c.status) ? <Button size="sm" variant="outline" asChild><Link to="/field-submission" search={{ claimId: c.id }}>Field submission & proof</Link></Button> : null}
         {["approved", "short_paid", "settled"].includes(c.status) ? <Button size="sm" variant="outline" onClick={() => setPayOpen(true)}>Record payment</Button> : null}
         {["short_paid", "settled", "closed"].includes(c.status) && outstandingAmount(c) >= 1 ? <ResolveGapDialog claimId={c.id} claimCode={c.claim_code} gap={outstandingAmount(c)} /> : null}
         {["submitted", "resubmitted", "under_processing", "query", "query_replied", "approved", "short_paid", "appealed"].includes(c.status) ? <LogFollowupDialog claimId={c.id} /> : null}
@@ -83,6 +85,7 @@ function ClaimPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
+          {data.submissions.length ? <SubmissionProofs submissions={data.submissions} /> : null}
           <Section title="Money">
             <div className="grid grid-cols-2 gap-x-6 gap-y-2 md:grid-cols-4">
               <Money label="Claimed" v={c.claimed_amount} />
@@ -205,7 +208,7 @@ function Money({ label, v, tone, hint }: { label: string; v: number; tone?: "pos
   return <div title={hint}><p className="text-[11px] text-muted-foreground">{label}</p><p className={`tnum text-[15px] font-semibold ${tone === "positive" ? "text-positive" : tone === "risk" ? "text-risk" : ""}`}>{inr(v)}</p></div>;
 }
 function Facts({ items }: { items: [string, string | null | undefined][] }) {
-  return <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">{items.map(([k, v]) => <><dt key={`${k}-k`} className="text-muted-foreground">{k}</dt><dd key={`${k}-v`} className="break-words">{v || "—"}</dd></>)}</dl>;
+  return <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[13px]">{items.map(([k, v]) => <Fragment key={k}><dt className="text-muted-foreground">{k}</dt><dd className="break-words">{v || "—"}</dd></Fragment>)}</dl>;
 }
 
 function NoteBox({ claimId }: { claimId: string }) {

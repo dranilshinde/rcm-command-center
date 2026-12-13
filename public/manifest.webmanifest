@@ -24,6 +24,7 @@
     }
   ],
   "shortcuts": [
+    { "name": "Field Submission", "short_name": "Submit", "url": "/field-submission" },
     { "name": "Work Queue", "short_name": "Work Queue", "url": "/work-queue" },
     { "name": "Claims", "short_name": "Claims", "url": "/claims" },
     { "name": "Notifications", "short_name": "Notifications", "url": "/notifications" }

@@ -85,6 +85,27 @@
       "when": 1796979058402,
       "tag": "0011_align_tower_readiness",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797167548644,
+      "tag": "0012_mobile_field_submission_proof",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797167586524,
+      "tag": "0013_field_submission_sla_and_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797168109381,
+      "tag": "0014_migration",
+      "breakpoints": true
     }
   ]
 }

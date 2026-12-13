@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,6 +8,7 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
 - Payer contact routing lives in the database (pick_spoc + insert triggers on tasks/escalations) so the hourly engine and manual flows share one rule.
@@ -35,4 +37,5 @@
 - Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
 - Platform announcements publish atomically into hospital-scoped notification inboxes; draft audiences are previewed, published messages are immutable, and reads are counted from notification acknowledgements.
 - Super Admin session context carries an exact hospital count and only a small hospital/group preview; the platform fleet uses independent server-side pagination to avoid browser-wide network loads.
-- Home-screen support is manifest-only with logo icons and existing protected-page shortcuts; no app-shell worker or offline cache, so previews stay fresh and normal role access applies.
+- Home-screen support is manifest-only with logo icons and protected-page shortcuts; no app-shell worker or offline cache, so previews stay fresh and normal role access applies.
+- Mobile field submissions capture hand-delivery inward or courier AWB details with private proof; SQL record_field_submission atomically updates the claim, work queue, timeline and audit history.

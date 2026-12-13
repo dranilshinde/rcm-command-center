@@ -942,6 +942,89 @@ export type Database = {
           },
         ]
       }
+      claim_submissions: {
+        Row: {
+          acknowledgement_ref: string
+          channel: string
+          claim_id: string
+          courier_name: string | null
+          created_at: string
+          created_by: string
+          hospital_id: string
+          id: string
+          notes: string | null
+          organization_id: string
+          original_file_name: string
+          proof_bucket: string
+          proof_mime_type: string
+          proof_path: string
+          proof_size_bytes: number
+          received_by: string | null
+          submitted_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledgement_ref: string
+          channel: string
+          claim_id: string
+          courier_name?: string | null
+          created_at?: string
+          created_by: string
+          hospital_id: string
+          id?: string
+          notes?: string | null
+          organization_id: string
+          original_file_name: string
+          proof_bucket?: string
+          proof_mime_type: string
+          proof_path: string
+          proof_size_bytes: number
+          received_by?: string | null
+          submitted_at: string
+        }
+        Update: {
+          acknowledgement_ref?: string
+          channel?: string
+          claim_id?: string
+          courier_name?: string | null
+          created_at?: string
+          created_by?: string
+          hospital_id?: string
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          original_file_name?: string
+          proof_bucket?: string
+          proof_mime_type?: string
+          proof_path?: string
+          proof_size_bytes?: number
+          received_by?: string | null
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "claim_submissions_claim_id_fkey"
+            columns: ["claim_id"]
+            isOneToOne: false
+            referencedRelation: "claims"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "claim_submissions_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "claim_submissions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       claims: {
         Row: {
           adjusted_amount: number
@@ -3898,6 +3981,21 @@ export type Database = {
       }
       reconcile_receipt: {
         Args: { _claim: string; _receipt: string; _tds: number }
+        Returns: Json
+      }
+      record_field_submission: {
+        Args: {
+          _acknowledgement_ref: string
+          _channel: string
+          _claim_id: string
+          _courier_name: string
+          _external_claim_no: string
+          _notes: string
+          _original_file_name: string
+          _proof_path: string
+          _received_by: string
+          _submitted_at: string
+        }
         Returns: Json
       }
       resolve_claim_variance: {
