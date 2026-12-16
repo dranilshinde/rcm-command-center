@@ -37,8 +37,8 @@
 - Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
 - Platform announcements publish atomically into hospital-scoped inboxes; published messages are immutable and reads come from notification acknowledgements.
 - Super Admin session carries an exact hospital count and a small preview only; the fleet paginates server-side to avoid loading the network in the browser.
-- Home-screen support is manifest-only (icons, shortcuts); no worker or offline cache, so previews stay fresh and role access applies.
-- Mobile field submissions capture hand-delivery inward or courier AWB details with private proof; SQL record_field_submission atomically updates the claim, work queue, timeline and audit history.
+- Home-screen support is manifest-only (icons, shortcuts); no worker or offline cache, so previews stay fresh.
+- Field submissions (hand delivery or courier AWB) need private proof; SQL record_field_submission updates claim, work queue, timeline and audit atomically.
 - AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed in-code guardrails; drafts save as claim notes.
 - Message placeholders live only in src/lib/comm-templates.ts; outbound_messages is insert-only (trigger-sealed) so the log stays trustworthy.
-- Morning briefing is the pure src/lib/daily-digest.ts engine (page and email text share it) and takes no patient names, so its email version is safe to forward.
+- Morning briefing: pure src/lib/daily-digest.ts feeds page and email; no patient names, so it is safe to forward.
