@@ -29,6 +29,7 @@ import { Route as AuthenticatedHospitalGroupsRouteImport } from './routes/_authe
 import { Route as AuthenticatedImportsRouteImport } from './routes/_authenticated/imports'
 import { Route as AuthenticatedInvitationsRouteImport } from './routes/_authenticated/invitations'
 import { Route as AuthenticatedMasterDataRouteImport } from './routes/_authenticated/master-data'
+import { Route as AuthenticatedMorningBriefingRouteImport } from './routes/_authenticated/morning-briefing'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
@@ -164,6 +165,12 @@ const AuthenticatedMasterDataRoute = AuthenticatedMasterDataRouteImport.update({
   path: '/master-data',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMorningBriefingRoute =
+  AuthenticatedMorningBriefingRouteImport.update({
+    id: '/morning-briefing',
+    path: '/morning-briefing',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -339,6 +346,7 @@ export interface FileRoutesByFullPath {
   '/imports': typeof AuthenticatedImportsRoute
   '/invitations': typeof AuthenticatedInvitationsRoute
   '/master-data': typeof AuthenticatedMasterDataRoute
+  '/morning-briefing': typeof AuthenticatedMorningBriefingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/patients': typeof AuthenticatedPatientsRoute
@@ -387,6 +395,7 @@ export interface FileRoutesByTo {
   '/imports': typeof AuthenticatedImportsRoute
   '/invitations': typeof AuthenticatedInvitationsRoute
   '/master-data': typeof AuthenticatedMasterDataRoute
+  '/morning-briefing': typeof AuthenticatedMorningBriefingRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/patients': typeof AuthenticatedPatientsRoute
@@ -438,6 +447,7 @@ export interface FileRoutesById {
   '/_authenticated/imports': typeof AuthenticatedImportsRoute
   '/_authenticated/invitations': typeof AuthenticatedInvitationsRoute
   '/_authenticated/master-data': typeof AuthenticatedMasterDataRoute
+  '/_authenticated/morning-briefing': typeof AuthenticatedMorningBriefingRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
@@ -489,6 +499,7 @@ export interface FileRouteTypes {
     | '/imports'
     | '/invitations'
     | '/master-data'
+    | '/morning-briefing'
     | '/notifications'
     | '/onboarding'
     | '/patients'
@@ -537,6 +548,7 @@ export interface FileRouteTypes {
     | '/imports'
     | '/invitations'
     | '/master-data'
+    | '/morning-briefing'
     | '/notifications'
     | '/onboarding'
     | '/patients'
@@ -587,6 +599,7 @@ export interface FileRouteTypes {
     | '/_authenticated/imports'
     | '/_authenticated/invitations'
     | '/_authenticated/master-data'
+    | '/_authenticated/morning-briefing'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/patients'
@@ -765,6 +778,13 @@ declare module '@tanstack/react-router' {
       path: '/master-data'
       fullPath: '/master-data'
       preLoaderRoute: typeof AuthenticatedMasterDataRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/morning-briefing': {
+      id: '/_authenticated/morning-briefing'
+      path: '/morning-briefing'
+      fullPath: '/morning-briefing'
+      preLoaderRoute: typeof AuthenticatedMorningBriefingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -1014,6 +1034,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedImportsRoute: typeof AuthenticatedImportsRoute
   AuthenticatedInvitationsRoute: typeof AuthenticatedInvitationsRoute
   AuthenticatedMasterDataRoute: typeof AuthenticatedMasterDataRoute
+  AuthenticatedMorningBriefingRoute: typeof AuthenticatedMorningBriefingRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
@@ -1054,6 +1075,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedImportsRoute: AuthenticatedImportsRoute,
   AuthenticatedInvitationsRoute: AuthenticatedInvitationsRoute,
   AuthenticatedMasterDataRoute: AuthenticatedMasterDataRoute,
+  AuthenticatedMorningBriefingRoute: AuthenticatedMorningBriefingRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,

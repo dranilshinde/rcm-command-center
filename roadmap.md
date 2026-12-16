@@ -49,3 +49,8 @@
 
 - [x] Template studio with placeholders (platform defaults + hospital templates), compose from a claim, insert-only outbound log; compose, preview and placeholder guard verified in preview
 - [ ] Record-as-sent not clicked in preview (log entries are permanent); automatic sending arrives with G-30/G-33
+
+## Morning Briefing (G-33)
+
+- [x] On-demand briefing page: red alerts, broken promises, queries and follow-ups due, unsubmitted claims; copy as email and print; verified in preview with a demo hospital
+- [ ] Automatic 08:30 delivery — waits for the scheduler (G-38) and a way to send email from the hospital mailbox

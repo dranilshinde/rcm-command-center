@@ -41,3 +41,4 @@
 - Mobile field submissions capture hand-delivery inward or courier AWB details with private proof; SQL record_field_submission atomically updates the claim, work queue, timeline and audit history.
 - AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed in-code guardrails; drafts save as claim notes.
 - Message placeholders live only in src/lib/comm-templates.ts; outbound_messages is insert-only (trigger-sealed) so the log stays trustworthy.
+- Morning briefing is the pure src/lib/daily-digest.ts engine (page and email text share it) and takes no patient names, so its email version is safe to forward.

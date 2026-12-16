@@ -7,7 +7,7 @@ import {
   Building2,
   ClipboardList,
   Database,
-  Sparkles, Send,
+  Sparkles, Send, Sunrise,
   FileStack,
   Gauge,
   HeartPulse,
@@ -50,6 +50,7 @@ const NAV: NavSection[] = [
     title: "1 · Command centre",
     items: [
       { label: "Dashboard", to: "/dashboard", icon: Gauge },
+      { label: "Morning Briefing", to: "/morning-briefing", icon: Sunrise },
       { label: "Work Queue", to: "/work-queue", icon: ListChecks },
       { label: "Notifications", to: "/notifications", icon: Bell },
     ],
