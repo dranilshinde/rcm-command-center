@@ -18,6 +18,7 @@ import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAiPromptsRouteImport } from './routes/_authenticated/ai-prompts'
 import { Route as AuthenticatedArRouteImport } from './routes/_authenticated/ar'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
+import { Route as AuthenticatedCommunicationsRouteImport } from './routes/_authenticated/communications'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedDenialsRouteImport } from './routes/_authenticated/denials'
 import { Route as AuthenticatedEmailReviewRouteImport } from './routes/_authenticated/email-review'
@@ -102,6 +103,12 @@ const AuthenticatedAuditRoute = AuthenticatedAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCommunicationsRoute =
+  AuthenticatedCommunicationsRouteImport.update({
+    id: '/communications',
+    path: '/communications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -321,6 +328,7 @@ export interface FileRoutesByFullPath {
   '/ai-prompts': typeof AuthenticatedAiPromptsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
+  '/communications': typeof AuthenticatedCommunicationsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/denials': typeof AuthenticatedDenialsRoute
   '/email-review': typeof AuthenticatedEmailReviewRoute
@@ -368,6 +376,7 @@ export interface FileRoutesByTo {
   '/ai-prompts': typeof AuthenticatedAiPromptsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
+  '/communications': typeof AuthenticatedCommunicationsRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/denials': typeof AuthenticatedDenialsRoute
   '/email-review': typeof AuthenticatedEmailReviewRoute
@@ -418,6 +427,7 @@ export interface FileRoutesById {
   '/_authenticated/ai-prompts': typeof AuthenticatedAiPromptsRoute
   '/_authenticated/ar': typeof AuthenticatedArRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
+  '/_authenticated/communications': typeof AuthenticatedCommunicationsRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/denials': typeof AuthenticatedDenialsRoute
   '/_authenticated/email-review': typeof AuthenticatedEmailReviewRoute
@@ -468,6 +478,7 @@ export interface FileRouteTypes {
     | '/ai-prompts'
     | '/ar'
     | '/audit'
+    | '/communications'
     | '/dashboard'
     | '/denials'
     | '/email-review'
@@ -515,6 +526,7 @@ export interface FileRouteTypes {
     | '/ai-prompts'
     | '/ar'
     | '/audit'
+    | '/communications'
     | '/dashboard'
     | '/denials'
     | '/email-review'
@@ -564,6 +576,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ai-prompts'
     | '/_authenticated/ar'
     | '/_authenticated/audit'
+    | '/_authenticated/communications'
     | '/_authenticated/dashboard'
     | '/_authenticated/denials'
     | '/_authenticated/email-review'
@@ -675,6 +688,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AuthenticatedAuditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/communications': {
+      id: '/_authenticated/communications'
+      path: '/communications'
+      fullPath: '/communications'
+      preLoaderRoute: typeof AuthenticatedCommunicationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/dashboard': {
@@ -983,6 +1003,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAiPromptsRoute: typeof AuthenticatedAiPromptsRoute
   AuthenticatedArRoute: typeof AuthenticatedArRoute
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
+  AuthenticatedCommunicationsRoute: typeof AuthenticatedCommunicationsRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDenialsRoute: typeof AuthenticatedDenialsRoute
   AuthenticatedEmailReviewRoute: typeof AuthenticatedEmailReviewRoute
@@ -1022,6 +1043,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAiPromptsRoute: AuthenticatedAiPromptsRoute,
   AuthenticatedArRoute: AuthenticatedArRoute,
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
+  AuthenticatedCommunicationsRoute: AuthenticatedCommunicationsRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDenialsRoute: AuthenticatedDenialsRoute,
   AuthenticatedEmailReviewRoute: AuthenticatedEmailReviewRoute,

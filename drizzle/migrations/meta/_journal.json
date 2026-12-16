@@ -113,6 +113,13 @@
       "when": 1797421187184,
       "tag": "0015_ai_prompt_library",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797441435683,
+      "tag": "0016_communication_templates_and_outbound_log",
+      "breakpoints": true
     }
   ]
 }

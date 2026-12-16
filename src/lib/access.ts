@@ -11,6 +11,7 @@ export const PAGE_MODULE: Record<string, string> = {
   "/email-review": "claims",
   "/followups": "followups",
   "/escalations": "tasks",
+  "/communications": "followups",
   "/ar": "ar",
   "/settlements": "settlements",
   "/reconciliation": "reconciliation",

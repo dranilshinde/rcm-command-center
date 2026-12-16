@@ -1249,6 +1249,54 @@ export type Database = {
           },
         ]
       }
+      communication_templates: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          hospital_id: string | null
+          id: string
+          is_active: boolean
+          name: string
+          subject: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          category?: string
+          created_at?: string
+          hospital_id?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          subject?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          hospital_id?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          subject?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communication_templates_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       denials: {
         Row: {
           amount: number
@@ -2718,6 +2766,66 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: []
+      }
+      outbound_messages: {
+        Row: {
+          body: string
+          body_sha256: string
+          channel: string
+          claim_code: string | null
+          claim_id: string | null
+          created_at: string
+          created_by: string
+          hospital_id: string
+          id: string
+          organization_id: string
+          recipient: string
+          subject: string
+          template_id: string | null
+          template_name: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          body_sha256: string
+          channel: string
+          claim_code?: string | null
+          claim_id?: string | null
+          created_at?: string
+          created_by: string
+          hospital_id: string
+          id?: string
+          organization_id: string
+          recipient: string
+          subject?: string
+          template_id?: string | null
+          template_name?: string | null
+        }
+        Update: {
+          body?: string
+          body_sha256?: string
+          channel?: string
+          claim_code?: string | null
+          claim_id?: string | null
+          created_at?: string
+          created_by?: string
+          hospital_id?: string
+          id?: string
+          organization_id?: string
+          recipient?: string
+          subject?: string
+          template_id?: string | null
+          template_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outbound_messages_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       patients: {
         Row: {

@@ -44,3 +44,8 @@
 - [x] Atomic claim status, submission date, preparation-task, timeline and audit updates
 - [x] Claim-page acknowledgement details and signed proof viewer
 - [x] Verify both signed-in mobile flows, proof readback, permissions and phone layout
+
+## Communications (G-31)
+
+- [x] Template studio with placeholders (platform defaults + hospital templates), compose from a claim, insert-only outbound log; compose, preview and placeholder guard verified in preview
+- [ ] Record-as-sent not clicked in preview (log entries are permanent); automatic sending arrives with G-30/G-33
