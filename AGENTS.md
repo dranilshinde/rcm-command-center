@@ -39,3 +39,4 @@
 - Super Admin session context carries an exact hospital count and only a small hospital/group preview; the platform fleet uses independent server-side pagination to avoid browser-wide network loads.
 - Home-screen support is manifest-only with logo icons and protected-page shortcuts; no app-shell worker or offline cache, so previews stay fresh and normal role access applies.
 - Mobile field submissions capture hand-delivery inward or courier AWB details with private proof; SQL record_field_submission atomically updates the claim, work queue, timeline and audit history.
+- Appeal/dispute letters: pure src/lib/recovery-letter.ts tokenises patient, claim numbers and UTRs before AI; drafts save only as claim notes.

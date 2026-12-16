@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader, StatCard } from "@/components/rcm/app-shell";
+import { RecoveryLetter } from "@/components/rcm/recovery-letter";
 import { Chip, DataTable, Pager, errMsg, fmtDate, td, tr } from "@/components/rcm/claims-ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -81,7 +82,7 @@ function Denials() {
                   <td className={`${td} tnum`}>{inr(d.recovered_amount)}</td>
                   <td className={td}><Chip value={STATUS_CHIP[d.status] ?? "open"} label={STATUS_LABEL[d.status] ?? d.status} /></td>
                   <td className={`${td} tnum`}>{fmtDate(d.created_at)}</td>
-                  <td className={`${td} text-right`}><DenialDialog d={d} /></td>
+                  <td className={`${td} whitespace-nowrap text-right`}>{d.status === "open" || d.status === "appealed" ? <RecoveryLetter denialId={d.id} claimId={d.claim_id} claimCode={d.claims?.claim_code ?? ""} kind={d.kind} patientName={d.claims?.patients?.full_name ?? null} reason={d.reason ?? null} /> : null}<DenialDialog d={d} /></td>
                 </tr>
               ))}
             </DataTable>
