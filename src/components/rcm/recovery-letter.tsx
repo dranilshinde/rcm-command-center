@@ -38,6 +38,7 @@ export function RecoveryLetter({ denialId, claimId, claimCode, kind, patientName
     try {
       const res = await draftFn({ data: { denialId, level, reason: r.masked, notes: n.masked, enclosures: enc } });
       if (!res.ok) { toast.error(res.error); return; }
+      if (res.flagged.length) toast.warning(`Draft still uses banned phrases: ${res.flagged.join(", ")}`);
       setDraft(rehydrate(res.draft, { ...res.tokens, ...r.map, ...n.map, ...(patientName ? { "[PATIENT]": patientName } : {}) }));
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }

@@ -222,6 +222,51 @@ export type Database = {
           },
         ]
       }
+      ai_prompt_settings: {
+        Row: {
+          banned_phrases: string[]
+          created_at: string
+          feature_key: string
+          hospital_id: string | null
+          house_style: string
+          id: string
+          is_active: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          banned_phrases?: string[]
+          created_at?: string
+          feature_key: string
+          hospital_id?: string | null
+          house_style?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          banned_phrases?: string[]
+          created_at?: string
+          feature_key?: string
+          hospital_id?: string | null
+          house_style?: string
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_prompt_settings_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       app_user_connections: {
         Row: {
           connection_key_ciphertext: string

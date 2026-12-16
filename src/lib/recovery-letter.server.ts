@@ -1,7 +1,7 @@
 // Drafts a denial appeal or short-payment dispute letter from a de-identified brief only.
 import { streamResponse } from "@lovable.dev/ai-gateway";
 
-export async function draftLetter(input: string): Promise<string> {
+export async function draftLetter(input: string, addendum = ""): Promise<string> {
   const stream = await streamResponse({
     model: "openai/gpt-6-astra",
     instructions: [
@@ -11,7 +11,7 @@ export async function draftLetter(input: string): Promise<string> {
       "Match firmness to the addressee: first appeal is factual and cooperative; grievance escalation is firm and asks for a written, itemised reason; final notice states that the hospital will approach the Insurance Ombudsman if unresolved.",
       "For a short payment, set out billed, approved, received, TDS and the unpaid balance, ask for the itemised deduction break-up and release of the balance. For a denial, answer the payer's stated reason point by point using the hospital's points.",
       "Format: subject line, salutation, short numbered paragraphs, list of enclosures (only those confirmed), closing with 'Authorised Signatory' and the hospital name. Plain text, no markdown, at most 260 words.",
-    ].join(" "),
+    ].concat(addendum ? [addendum] : []).join(" "),
     input,
   });
   let out = "";

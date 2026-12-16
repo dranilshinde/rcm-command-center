@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedActionPlansRouteImport } from './routes/_authenticated/action-plans'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdmissionsRouteImport } from './routes/_authenticated/admissions'
+import { Route as AuthenticatedAiPromptsRouteImport } from './routes/_authenticated/ai-prompts'
 import { Route as AuthenticatedArRouteImport } from './routes/_authenticated/ar'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -84,6 +85,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 const AuthenticatedAdmissionsRoute = AuthenticatedAdmissionsRouteImport.update({
   id: '/admissions',
   path: '/admissions',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAiPromptsRoute = AuthenticatedAiPromptsRouteImport.update({
+  id: '/ai-prompts',
+  path: '/ai-prompts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedArRoute = AuthenticatedArRouteImport.update({
@@ -312,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/action-plans': typeof AuthenticatedActionPlansRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admissions': typeof AuthenticatedAdmissionsRoute
+  '/ai-prompts': typeof AuthenticatedAiPromptsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -358,6 +365,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/action-plans': typeof AuthenticatedActionPlansRoute
   '/admissions': typeof AuthenticatedAdmissionsRoute
+  '/ai-prompts': typeof AuthenticatedAiPromptsRoute
   '/ar': typeof AuthenticatedArRoute
   '/audit': typeof AuthenticatedAuditRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -407,6 +415,7 @@ export interface FileRoutesById {
   '/_authenticated/action-plans': typeof AuthenticatedActionPlansRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admissions': typeof AuthenticatedAdmissionsRoute
+  '/_authenticated/ai-prompts': typeof AuthenticatedAiPromptsRoute
   '/_authenticated/ar': typeof AuthenticatedArRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -456,6 +465,7 @@ export interface FileRouteTypes {
     | '/action-plans'
     | '/admin'
     | '/admissions'
+    | '/ai-prompts'
     | '/ar'
     | '/audit'
     | '/dashboard'
@@ -502,6 +512,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/action-plans'
     | '/admissions'
+    | '/ai-prompts'
     | '/ar'
     | '/audit'
     | '/dashboard'
@@ -550,6 +561,7 @@ export interface FileRouteTypes {
     | '/_authenticated/action-plans'
     | '/_authenticated/admin'
     | '/_authenticated/admissions'
+    | '/_authenticated/ai-prompts'
     | '/_authenticated/ar'
     | '/_authenticated/audit'
     | '/_authenticated/dashboard'
@@ -642,6 +654,13 @@ declare module '@tanstack/react-router' {
       path: '/admissions'
       fullPath: '/admissions'
       preLoaderRoute: typeof AuthenticatedAdmissionsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ai-prompts': {
+      id: '/_authenticated/ai-prompts'
+      path: '/ai-prompts'
+      fullPath: '/ai-prompts'
+      preLoaderRoute: typeof AuthenticatedAiPromptsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ar': {
@@ -961,6 +980,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedActionPlansRoute: typeof AuthenticatedActionPlansRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
   AuthenticatedAdmissionsRoute: typeof AuthenticatedAdmissionsRoute
+  AuthenticatedAiPromptsRoute: typeof AuthenticatedAiPromptsRoute
   AuthenticatedArRoute: typeof AuthenticatedArRoute
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
@@ -999,6 +1019,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedActionPlansRoute: AuthenticatedActionPlansRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
   AuthenticatedAdmissionsRoute: AuthenticatedAdmissionsRoute,
+  AuthenticatedAiPromptsRoute: AuthenticatedAiPromptsRoute,
   AuthenticatedArRoute: AuthenticatedArRoute,
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,

@@ -62,6 +62,7 @@ export function SchemeDefense({ claimId, claimCode, patientName, doctorName, ope
       for (const [k, v] of [...Object.entries(q.counts), ...Object.entries(cl.counts)]) counts[k] = (counts[k] ?? 0) + v;
       const r = await draftFn({ data: { claimId, scheme: SCHEMES[scheme], scenario: SCENARIOS[scenario], query: q.masked, clinical: cl.masked, missing: ready.missing, masked: counts } });
       if (!r.ok) { toast.error(r.error); return; }
+      if (r.flagged.length) toast.warning(`Draft still uses banned phrases: ${r.flagged.join(", ")}`);
       setDraft(rehydrate(r.draft, { ...q.map, ...cl.map }));
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }

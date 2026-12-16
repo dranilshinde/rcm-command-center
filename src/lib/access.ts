@@ -27,6 +27,7 @@ export const PAGE_MODULE: Record<string, string> = {
   "/invitations": "users",
   "/sla-rules": "settings",
   "/master-data": "master_data",
+  "/ai-prompts": "settings",
   "/audit": "audit",
   "/settings": "settings",
 };
