@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { ACTIVE_TASK_STATUSES } from "./claims-domain";
 import { annexureFromSheet, pairReceiptsWithAnnexures, parseAnnexure } from "./remittance-domain";
+import { buildUtrIndex, matchReceiptToPayments, normUtr, type MatchablePayment } from "./bank-utr-matcher";
 import { AGEING_BUCKETS, ageingLabel, ageingBucket, outstandingAmount, RECEIVABLE_STATUSES, DENIAL_CATEGORIES as DC } from "./rcm-definitions";
 
 const PAGE = 25;
@@ -192,27 +193,55 @@ export const importReceipts = createServerFn({ method: "POST" })
     return { inserted: data.rows.length, ...res };
   });
 
-/** Auto-matching: duplicate UTR → duplicate; UTR equals a recorded payment → matched/short/overpaid. */
+/** Auto-matching: duplicate UTR → duplicate; groups same-hospital payments sharing a UTR (exact or 8-char suffix/narration) → matched/short/overpaid. */
 async function autoMatch(sb: any, userId: string, hospitalId?: string) {
-  let q = sb.from("bank_receipts").select("id, hospital_id, amount, utr_number").eq("match_status", "unmatched").limit(5000);
+  let q = sb.from("bank_receipts").select("id, hospital_id, amount, utr_number, narration").eq("match_status", "unmatched").limit(5000);
   if (hospitalId) q = q.eq("hospital_id", hospitalId);
   const { data: open } = await q;
+  const openRows = (open ?? []) as Array<{ id: string; hospital_id: string; amount: number; utr_number: string | null; narration: string | null }>;
+  if (!openRows.length) return { matched: 0, duplicates: 0 };
+
+  const hospitalIds = Array.from(new Set(openRows.map((r) => r.hospital_id)));
+  const [{ data: existingReceipts }, { data: payments }] = await Promise.all([
+    sb.from("bank_receipts").select("hospital_id, utr_number").in("hospital_id", hospitalIds).not("match_status", "in", '("unmatched","duplicate")').not("utr_number", "is", null).limit(20000),
+    sb.from("claim_payments").select("id, claim_id, hospital_id, amount, utr_number").in("hospital_id", hospitalIds).not("utr_number", "is", null).limit(20000),
+  ]);
+
+  const seenUtrs = new Set<string>();
+  for (const er of (existingReceipts ?? []) as Array<{ hospital_id: string; utr_number: string | null }>) {
+    const k = normUtr(er.utr_number);
+    if (k.length >= 6) seenUtrs.add(`${er.hospital_id}|${k}`);
+  }
+  const index = buildUtrIndex((payments ?? []) as MatchablePayment[]);
+  const now = new Date().toISOString();
   let matched = 0, duplicates = 0;
-  for (const r of (open ?? []) as any[]) {
-    if (!r.utr_number) continue;
-    const { data: other } = await sb.from("bank_receipts").select("id").eq("utr_number", r.utr_number).neq("id", r.id).neq("match_status", "duplicate").lt("created_at", new Date().toISOString()).limit(1);
-    const { data: pay } = await sb.from("claim_payments").select("id, claim_id, amount").eq("hospital_id", r.hospital_id).eq("utr_number", r.utr_number).limit(1).maybeSingle();
-    if (other?.length && (await sb.from("bank_receipts").select("id").eq("id", other[0].id).neq("match_status", "unmatched").maybeSingle()).data) {
-      await sb.from("bank_receipts").update({ match_status: "duplicate", match_method: "auto_utr", matched_at: new Date().toISOString(), updated_by: userId }).eq("id", r.id);
-      duplicates++; continue;
+
+  for (const r of openRows) {
+    const rawUtr = normUtr(r.utr_number);
+    if (rawUtr.length >= 6 && seenUtrs.has(`${r.hospital_id}|${rawUtr}`)) {
+      await sb.from("bank_receipts").update({ match_status: "duplicate", match_method: "auto_utr", matched_at: now, updated_by: userId }).eq("id", r.id);
+      duplicates++;
+      continue;
     }
-    if (!pay) continue;
-    const v = Number(r.amount) - Number(pay.amount);
+    const res = matchReceiptToPayments(r, index);
+    if (!res) continue;
+    const dupKey = `${r.hospital_id}|${res.matchedUtr}`;
+    if (seenUtrs.has(dupKey)) {
+      await sb.from("bank_receipts").update({ match_status: "duplicate", match_method: "auto_utr", matched_at: now, updated_by: userId }).eq("id", r.id);
+      duplicates++;
+      continue;
+    }
+    seenUtrs.add(dupKey);
+    if (rawUtr.length >= 6) seenUtrs.add(`${r.hospital_id}|${rawUtr}`);
+    const single = res.payments.length === 1 ? res.payments[0] : null;
     await sb.from("bank_receipts").update({
-      match_status: Math.abs(v) < 1 ? "matched" : v < 0 ? "short_paid" : "overpaid", match_method: "auto_utr",
-      claim_id: pay.claim_id, claim_payment_id: pay.id, variance: v, matched_by: userId, matched_at: new Date().toISOString(), updated_by: userId,
+      match_status: res.matchStatus, match_method: "auto_utr",
+      claim_id: single?.claim_id ?? null, claim_payment_id: single?.id ?? null,
+      variance: res.variance, matched_by: userId, matched_at: now, updated_by: userId,
     }).eq("id", r.id);
-    await sb.from("claims").update({ reconciled: true }).eq("id", pay.claim_id);
+    if (res.claimIds.length) {
+      await sb.from("claims").update({ reconciled: true }).in("id", res.claimIds);
+    }
     matched++;
   }
   return { matched, duplicates };

@@ -75,7 +75,7 @@ function Reconciliation() {
               <td className={`${td} tnum`}>{r.utr_number ?? "—"}</td>
               <td className={`${td} max-w-56 truncate text-muted-foreground`}>{[r.payer_name, r.narration].filter(Boolean).join(" · ") || "—"}</td>
               <td className={`${td} text-muted-foreground`}>{r.hospitals?.name}</td>
-              <td className={td}>{r.match_method === "split" ? <span className="text-[12px] text-muted-foreground">Multiple claims</span> : r.claim_id ? <Link to="/claims/$claimId" params={{ claimId: r.claim_id }} className="tnum text-primary hover:underline">{r.claims?.claim_code}</Link> : "—"}</td>
+              <td className={td}>{r.match_method === "split" || (!r.claim_id && r.match_method === "auto_utr" && r.match_status !== "duplicate") ? <span className="text-[12px] text-muted-foreground">Multiple claims</span> : r.claim_id ? <Link to="/claims/$claimId" params={{ claimId: r.claim_id }} className="tnum text-primary hover:underline">{r.claims?.claim_code}</Link> : "—"}</td>
               <td className={cn(td, "tnum", r.variance < -1 && "text-risk")}>{r.variance != null ? inr(r.variance) : "—"}</td>
               <td className={td}><Chip value={CHIP[r.match_status] ?? "open"} label={`${LABEL[r.match_status]}${r.match_method === "auto_utr" ? " · auto" : r.match_method === "split" ? " · split" : ""}`} /></td>
               <td className={`${td} text-right`}><RowActions r={r} onDone={refresh} /></td>
