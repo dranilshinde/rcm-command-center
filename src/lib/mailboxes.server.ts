@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { getRequest } from "@tanstack/react-start/server";
-import { assertMailboxBinding, MAILBOX_PROVIDERS, validMailboxIntent, type MailboxProvider } from "./mailbox-domain";
+import { assertMailboxBinding, MAILBOX_PROVIDERS, MAILBOX_SEND_SCOPES, validMailboxIntent, type MailboxProvider } from "./mailbox-domain";
 import { decryptConnectionKey, encryptConnectionKey, hashMailboxNonce } from "./connectionKeyCrypto.server";
 import { appUserReconnectRequired, authorizeAppUserOAuth, callAsAppUser, disconnectAppUser, exchangeAppUserOAuthCode } from "@/integrations/lovable/appUserConnector";
 
@@ -93,7 +93,7 @@ export async function startHospitalMailbox(context: Context, input: { hospitalId
     gatewayBaseUrl: GATEWAY, connectorId: input.provider, appUserId: context.userId,
     clientAPIKey: clientKey, returnUrl: returnUrl.toString(),
     credentialsConfiguration: {
-      scopes: MAILBOX_PROVIDERS[input.provider].scopes,
+      scopes: [...MAILBOX_PROVIDERS[input.provider].scopes, ...MAILBOX_SEND_SCOPES[input.provider]],
       ...(input.provider === "microsoft_outlook" ? { domain_hint: "none", prompt: "select_account" } : {}),
     },
   });

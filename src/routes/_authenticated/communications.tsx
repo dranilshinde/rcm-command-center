@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { CHANNELS, PLACEHOLDERS, SAMPLE_VALUES, TEMPLATE_CATEGORIES, mailtoLink, renderTemplate, unknownTokens, type Channel, type MergeValues, type Placeholder } from "@/lib/comm-templates";
 import { getClaimMergeValues, listCommTemplates, listOutboundMessages, logOutboundMessage, saveCommTemplate } from "@/lib/comm-templates.functions";
 import { sessionQuery } from "@/lib/queries";
+import { TpaReminders } from "@/components/rcm/tpa-reminders";
 
 type Template = { id: string; hospital_id: string | null; name: string; category: string; subject: string; body: string; is_active: boolean };
 const templatesQuery = (hospitalId: string | null) => queryOptions({ queryKey: ["comm-templates", hospitalId], queryFn: () => listCommTemplates({ data: { hospitalId } }) });
@@ -47,7 +48,7 @@ function Communications() {
   if (error) return <EmptyState title="Could not load templates" description={(error as Error).message} />;
   return (
     <div>
-      <PageHeader title="Communications" description="Reusable message templates and a permanent record of what was sent to TPAs and insurers. Messages are sent from your own mail or phone; this page prepares and records them." />
+      <PageHeader title="Communications" description="Reusable message templates and a permanent record of what was sent to TPAs and insurers. Pending-claim reminders go from the hospital mailbox once it is connected; other messages are sent from your own mail or phone and recorded here." />
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Label>Hospital</Label>
         <Select value={scope} onValueChange={setScope}>
@@ -61,10 +62,12 @@ function Communications() {
       <Tabs defaultValue={hospitalId ? "compose" : "templates"} key={hospitalId ? "h" : "p"}>
         <TabsList>
           {hospitalId && <TabsTrigger value="compose">Compose</TabsTrigger>}
+          {hospitalId && <TabsTrigger value="reminders">TPA reminders</TabsTrigger>}
           <TabsTrigger value="templates">Templates</TabsTrigger>
           {hospitalId && <TabsTrigger value="log">Outbound log</TabsTrigger>}
         </TabsList>
         {hospitalId && <TabsContent value="compose"><Compose key={hospitalId} hospitalId={hospitalId} templates={templates.filter((t) => t.is_active)} /></TabsContent>}
+        {hospitalId && <TabsContent value="reminders"><TpaReminders key={hospitalId} hospitalId={hospitalId} templates={templates.filter((t) => t.is_active)} /></TabsContent>}
         <TabsContent value="templates"><TemplateStudio key={scope} hospitalId={hospitalId} templates={templates} isSuperAdmin={session.isSuperAdmin} /></TabsContent>
         {hospitalId && <TabsContent value="log"><OutboundLog key={hospitalId} hospitalId={hospitalId} /></TabsContent>}
       </Tabs>

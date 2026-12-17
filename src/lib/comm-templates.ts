@@ -15,6 +15,9 @@ export const PLACEHOLDERS = {
   submitted_on: "Submission date",
   today: "Today's date",
   sender: "Your name",
+  claim_count: "Number of pending claims (bulk reminders)",
+  total_pending: "Total pending amount (bulk reminders)",
+  oldest_days: "Age of the oldest pending claim (bulk reminders)",
 } as const;
 export type Placeholder = keyof typeof PLACEHOLDERS;
 export type MergeValues = Partial<Record<Placeholder, string>>;
@@ -47,6 +50,7 @@ export function renderTemplate(text: string, values: MergeValues): { text: strin
 export const SAMPLE_VALUES: Record<Placeholder, string> = {
   hospital: "Sample Hospital", tpa: "Sample TPA", insurer: "Sample Insurer", claim: "RCM-2026-000001", payer_claim_no: "TPA/123456",
   patient: "Sample Patient", claimed: "₹1,20,000", approved: "₹1,00,000", outstanding: "₹28,000", days: "42", submitted_on: "01-11-2026", today: "16-12-2026", sender: "Insurance Desk",
+  claim_count: "12", total_pending: "₹8,40,000", oldest_days: "64",
 };
 
 type ClaimFacts = {

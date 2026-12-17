@@ -129,6 +129,6 @@ export function HospitalMailboxes({ hospitalId, hospitalName }: { hospitalId: st
         </article>;
       })}
     </div>
-    <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><span>Mailbox passwords and connection keys are not shown or shared.</span><span>New emails go to Email Review · Claims change only when staff apply them</span></div>
+    <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><span>Mailbox passwords and connection keys are not shown or shared.</span><span>New emails go to Email Review · Claims change only when staff apply them · Sends only the TPA reminders you set up under Communications</span></div>
   </section>;
 }

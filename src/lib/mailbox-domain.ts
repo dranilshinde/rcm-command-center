@@ -12,6 +12,8 @@ export const MAILBOX_PROVIDERS = {
   google_mail: { label: "Gmail", scopes: ["https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/userinfo.profile", "https://www.googleapis.com/auth/gmail.readonly"] },
   microsoft_outlook: { label: "Microsoft Outlook", scopes: ["openid", "profile", "email", "offline_access", "User.Read", "Mail.Read"] },
 } satisfies Record<MailboxProvider, { label: string; scopes: string[] }>;
+// Asked for at consent so reminders can be sent, but never required for reading: a read-only grant keeps working.
+export const MAILBOX_SEND_SCOPES = { google_mail: ["https://www.googleapis.com/auth/gmail.send"], microsoft_outlook: ["Mail.Send"] } satisfies Record<MailboxProvider, string[]>;
 
 // Gateway grants are keyed by the authorising user and provider. A new grant
 // cannot be reused for a different hospital, even when that user manages both.

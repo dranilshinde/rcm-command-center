@@ -58,6 +58,7 @@ import { Route as AuthenticatedHospitalsHospitalIdRouteImport } from './routes/_
 import { Route as ApiPublicMailboxReturnRouteImport } from './routes/api/public/mailbox-return'
 import { Route as AuthenticatedPayersKindPayerIdRouteImport } from './routes/_authenticated/payers.$kind.$payerId'
 import { Route as ApiPublicJobsMailboxSyncRouteImport } from './routes/api/public/jobs/mailbox-sync'
+import { Route as ApiPublicJobsTpaRemindersRouteImport } from './routes/api/public/jobs/tpa-reminders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -325,6 +326,12 @@ const ApiPublicJobsMailboxSyncRoute =
     path: '/api/public/jobs/mailbox-sync',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicJobsTpaRemindersRoute =
+  ApiPublicJobsTpaRemindersRouteImport.update({
+    id: '/api/public/jobs/tpa-reminders',
+    path: '/api/public/jobs/tpa-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -375,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/hospitals/': typeof AuthenticatedHospitalsIndexRoute
   '/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
   '/api/public/jobs/mailbox-sync': typeof ApiPublicJobsMailboxSyncRoute
+  '/api/public/jobs/tpa-reminders': typeof ApiPublicJobsTpaRemindersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -424,6 +432,7 @@ export interface FileRoutesByTo {
   '/hospitals': typeof AuthenticatedHospitalsIndexRoute
   '/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
   '/api/public/jobs/mailbox-sync': typeof ApiPublicJobsMailboxSyncRoute
+  '/api/public/jobs/tpa-reminders': typeof ApiPublicJobsTpaRemindersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -476,6 +485,7 @@ export interface FileRoutesById {
   '/_authenticated/hospitals/': typeof AuthenticatedHospitalsIndexRoute
   '/_authenticated/payers/$kind/$payerId': typeof AuthenticatedPayersKindPayerIdRoute
   '/api/public/jobs/mailbox-sync': typeof ApiPublicJobsMailboxSyncRoute
+  '/api/public/jobs/tpa-reminders': typeof ApiPublicJobsTpaRemindersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -528,6 +538,7 @@ export interface FileRouteTypes {
     | '/hospitals/'
     | '/payers/$kind/$payerId'
     | '/api/public/jobs/mailbox-sync'
+    | '/api/public/jobs/tpa-reminders'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -577,6 +588,7 @@ export interface FileRouteTypes {
     | '/hospitals'
     | '/payers/$kind/$payerId'
     | '/api/public/jobs/mailbox-sync'
+    | '/api/public/jobs/tpa-reminders'
   id:
     | '__root__'
     | '/'
@@ -628,6 +640,7 @@ export interface FileRouteTypes {
     | '/_authenticated/hospitals/'
     | '/_authenticated/payers/$kind/$payerId'
     | '/api/public/jobs/mailbox-sync'
+    | '/api/public/jobs/tpa-reminders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -636,6 +649,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ApiPublicMailboxReturnRoute: typeof ApiPublicMailboxReturnRoute
   ApiPublicJobsMailboxSyncRoute: typeof ApiPublicJobsMailboxSyncRoute
+  ApiPublicJobsTpaRemindersRoute: typeof ApiPublicJobsTpaRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -983,6 +997,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicJobsMailboxSyncRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/jobs/tpa-reminders': {
+      id: '/api/public/jobs/tpa-reminders'
+      path: '/api/public/jobs/tpa-reminders'
+      fullPath: '/api/public/jobs/tpa-reminders'
+      preLoaderRoute: typeof ApiPublicJobsTpaRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1107,6 +1128,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ApiPublicMailboxReturnRoute: ApiPublicMailboxReturnRoute,
   ApiPublicJobsMailboxSyncRoute: ApiPublicJobsMailboxSyncRoute,
+  ApiPublicJobsTpaRemindersRoute: ApiPublicJobsTpaRemindersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

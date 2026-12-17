@@ -54,3 +54,7 @@
 
 - [x] On-demand briefing page: red alerts, broken promises, queries and follow-ups due, unsubmitted claims; copy as email and print; verified in preview with a demo hospital
 - [ ] Automatic 08:30 delivery — waits for the scheduler (G-38) and a way to send email from the hospital mailbox
+
+## TPA reminders (G-30)
+- [x] Pending claims grouped by payer, CSV list, preview, record as sent, weekday schedule and settings
+- [ ] Real sending from a hospital mailbox — waits on registering the Gmail and Outlook sign-in apps for RCM Buddy and a hospital connecting its mailbox; not tested end to end

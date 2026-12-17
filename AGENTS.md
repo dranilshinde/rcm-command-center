@@ -30,8 +30,8 @@
 - Emailed annexures auto-split bank credits only via pairReceiptsWithAnnexures (same hospital, total within ₹1, UTR evidence or unique amount, all claim refs resolved) then split_receipt; used attachments are marked in bank_receipts.source_file so they never split twice.
 - Bulk remittances split atomically in SQL split_receipt (one bank receipt → many claim_payments via bank_receipt_id); outstanding = approved − settled − TDS − adjusted_amount, and leftover gaps close only through resolve_claim_variance into the immutable claim_adjustments ledger (PPN discount, patient share, write-off) or a disputed short-payment record, so no settled claim carries an unexplained balance.
 - Sidebar groups follow eight post-discharge RCM stages in app-shell NAV; people, staff invites and admin invitations live as tabs on /team (old /users, /team-members, /invitations 301-redirect) so admins have one place.
-- Government scheme query replies mask personal identifiers in the browser (src/lib/dpdp-shield.ts) before AI drafting; the server rejects text that still looks identifying and drafts save only as claim notes, so no raw identifiers reach the AI provider and nothing is sent to portals.
-- Government document checklists persist on claims under existing RLS; a database trigger enforces submission completeness for recognised payers and selected schemes, preventing alternate writers from bypassing the UI. Keep scheme_required_documents aligned with scheme-deficiency-domain.ts.
+- Scheme query replies mask identifiers in the browser (src/lib/dpdp-shield.ts) before AI drafting; the server rejects identifying text and drafts save only as claim notes, so no raw identifiers reach the AI provider.
+- Scheme document checklists persist on claims under existing RLS; a database trigger enforces submission completeness so no writer bypasses the UI. Keep scheme_required_documents aligned with scheme-deficiency-domain.ts.
 - Submission dossiers are built by pure src/lib/scheme-dossier.ts from the saved checklist only, so the printed index always matches what the submission gate enforces.
 - Combined dossier PDFs are assembled in the browser with pdf-lib (src/lib/dossier-pdf.ts); attached clinical files are never uploaded, so no new patient-document storage is created.
 - Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
@@ -42,3 +42,4 @@
 - AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed in-code guardrails; drafts save as claim notes.
 - Message placeholders live only in src/lib/comm-templates.ts; outbound_messages is insert-only (trigger) so the log is trustworthy.
 - Morning briefing: pure src/lib/daily-digest.ts feeds page and email; no patient names, safe to forward.
+- TPA reminders: pure src/lib/tpa-reminders.ts builds payer batches and CSV; tpa_reminder_runs claims the day slot before sending (no double sends); mailbox send scopes are never required for reads.

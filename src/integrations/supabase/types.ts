@@ -3706,6 +3706,108 @@ export type Database = {
           },
         ]
       }
+      tpa_reminder_runs: {
+        Row: {
+          claim_count: number
+          created_at: string
+          created_by: string | null
+          csv_sha256: string
+          error: string | null
+          hospital_id: string
+          id: string
+          payer_key: string
+          payer_name: string
+          recipient: string
+          run_date: string
+          status: string
+          total_pending: number
+          trigger: string
+        }
+        ComputedFields: never
+        Insert: {
+          claim_count: number
+          created_at?: string
+          created_by?: string | null
+          csv_sha256: string
+          error?: string | null
+          hospital_id: string
+          id?: string
+          payer_key: string
+          payer_name: string
+          recipient: string
+          run_date: string
+          status: string
+          total_pending?: number
+          trigger: string
+        }
+        Update: {
+          claim_count?: number
+          created_at?: string
+          created_by?: string | null
+          csv_sha256?: string
+          error?: string | null
+          hospital_id?: string
+          id?: string
+          payer_key?: string
+          payer_name?: string
+          recipient?: string
+          run_date?: string
+          status?: string
+          total_pending?: number
+          trigger?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpa_reminder_runs_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tpa_reminder_settings: {
+        Row: {
+          auto_send: boolean
+          cc_email: string | null
+          hospital_id: string
+          min_days_pending: number
+          send_days: number[]
+          template_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          auto_send?: boolean
+          cc_email?: string | null
+          hospital_id: string
+          min_days_pending?: number
+          send_days?: number[]
+          template_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          auto_send?: boolean
+          cc_email?: string | null
+          hospital_id?: string
+          min_days_pending?: number
+          send_days?: number[]
+          template_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tpa_reminder_settings_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: true
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tpa_spocs: {
         Row: {
           branch_id: string | null
