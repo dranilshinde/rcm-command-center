@@ -6,6 +6,7 @@ export const PAGE_MODULE: Record<string, string> = {
   "/work-queue": "work_queue",
   "/claims": "claims",
   "/field-submission": "claims",
+  "/timely-filing": "claims",
   "/patients": "patients",
   "/imports": "claims",
   "/queries": "queries",

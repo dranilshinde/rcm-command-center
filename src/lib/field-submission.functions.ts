@@ -17,12 +17,12 @@ export const listFieldClaims = createServerFn({ method: "GET" })
     let query = sb
       .from("claims")
       .select(
-        "id, claim_code, external_claim_no, initial_claim_no, case_ref_id, status, claim_date, claimed_amount, readiness_score, readiness_gaps, sla_due_at, scheme_checklist, hospital_id, hospitals(name), patients(full_name, uhid), admissions(ip_number, insurers(name), tpas(name))",
+        "id, claim_code, external_claim_no, initial_claim_no, case_ref_id, status, claim_date, claimed_amount, readiness_score, readiness_gaps, sla_due_at, scheme_checklist, hospital_id, hospitals(name), patients(full_name, uhid), admissions(ip_number, discharge_date, insurer_id, tpa_id, insurers(name), tpas(name))",
         { count: "exact" },
       )
       .is("deleted_at", null)
       .in("status", ["draft", "ready"])
-      .order("status", { ascending: false })
+      .order("admissions(discharge_date)", { ascending: true, nullsFirst: false })
       .order("sla_due_at", { ascending: true, nullsFirst: false })
       .order("claim_date", { ascending: true })
       .limit(40);
@@ -52,7 +52,8 @@ export const listFieldClaims = createServerFn({ method: "GET" })
     }
     const { data: rows, count, error } = await query;
     if (error) throw new Error("We could not load claims awaiting submission.");
-    return { rows: (rows ?? []) as any[], total: count ?? 0 };
+    const { withFilingCountdown } = await import("./timely-filing.server");
+    return { rows: await withFilingCountdown(sb, rows ?? [], Date.now()), total: count ?? 0 };
   });
 
 function submissionError(message: string) {

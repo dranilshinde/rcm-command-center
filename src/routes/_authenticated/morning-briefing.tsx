@@ -56,6 +56,7 @@ function MorningBriefing() {
             <SelectContent>{hospitals.map((h) => <SelectItem key={h.id} value={h.id}>{h.name}</SelectItem>)}</SelectContent>
           </Select>
           <Button variant="outline" size="sm" onClick={() => refetch()} disabled={!hospitalId || isFetching}><RefreshCw className="h-4 w-4" /> {isFetching ? "Refreshing…" : "Refresh"}</Button>
+          <Button variant="outline" size="sm" asChild><Link to="/timely-filing">Submission countdowns</Link></Button>
           <Button variant="outline" size="sm" onClick={copyEmail} disabled={!data}><Copy className="h-4 w-4" /> Copy as email</Button>
           <Button variant="outline" size="sm" onClick={() => window.print()} disabled={!data}><Printer className="h-4 w-4" /> Print / Save PDF</Button>
         </div>

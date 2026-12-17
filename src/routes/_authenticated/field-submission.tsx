@@ -46,6 +46,7 @@ import { prepareProof, type PreparedProof } from "@/lib/field-proof";
 import { inr } from "@/lib/claims-domain";
 import { submissionGate } from "@/lib/scheme-deficiency-domain";
 import { cn } from "@/lib/utils";
+import type { FilingCountdown } from "@/lib/timely-filing";
 
 export const Route = createFileRoute("/_authenticated/field-submission")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -80,6 +81,7 @@ type ClaimRow = {
   claimed_amount: number;
   readiness_score: number;
   sla_due_at: string | null;
+  filing: FilingCountdown;
   scheme_checklist: any;
   hospital_id: string;
   hospitals: { name: string } | null;
@@ -286,7 +288,7 @@ function FieldSubmissionPage() {
           </div>
           <div className="mb-3 flex items-center justify-between text-[13px] text-muted-foreground">
             <span>{isFetching ? "Searching…" : `${data?.total ?? 0} awaiting submission`}</span>
-            <span>Ready claims appear first</span>
+            <Link to="/timely-filing" className="text-primary">Full filing watchlist</Link>
           </div>
           {error ? (
             <EmptyState title="Could not load the submission queue" description={errMsg(error)} />
@@ -331,6 +333,7 @@ function FieldSubmissionPage() {
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]">
                       <span className="tnum font-medium">{inr(claim.claimed_amount)}</span>
                       <ReadinessBadge score={claim.readiness_score} compact />
+                      <span className={cn("font-medium", ["critical", "overdue"].includes(claim.filing.state) && "text-risk")}>Submission target: {claim.filing.label}</span>
                       {claim.sla_due_at ? (
                         <span className={cn("tnum", overdue && "font-semibold text-risk")}>
                           {overdue ? "Overdue · " : "Due "}
@@ -379,6 +382,7 @@ function FieldSubmissionPage() {
             <div className="mt-3 flex items-center gap-4 text-[13px]">
               <span className="tnum font-semibold">{inr(selected.claimed_amount)}</span>
               <ReadinessBadge score={selected.readiness_score} compact />
+              <span className="text-sm">Submission target: {selected.filing.label}</span>
             </div>
           </section>
 

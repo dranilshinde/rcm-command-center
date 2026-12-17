@@ -68,6 +68,7 @@ const NAV: NavSection[] = [
     items: [
       { label: "Claims", to: "/claims", icon: FileStack },
       { label: "Field Submission", to: "/field-submission", icon: Hand },
+      { label: "Timely Filing", to: "/timely-filing", icon: HeartPulse },
       { label: "Email Review", to: "/email-review", icon: Mail },
     ],
   },

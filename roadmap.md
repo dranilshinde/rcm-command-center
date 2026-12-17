@@ -58,3 +58,7 @@
 ## TPA reminders (G-30)
 - [x] Pending claims grouped by payer, CSV list, preview, record as sent, weekday schedule and settings
 - [ ] Real sending from a hospital mailbox — waits on registering the Gmail and Outlook sign-in apps for RCM Buddy and a hospital connecting its mailbox; not tested end to end
+
+## G-24 Timely filing
+- [x] Discharge-based operational targets using existing SLA resolver; unknown evidence explicit; claim-only watchlist and field countdowns
+- [x] 148 tests pass; signed-in empty watchlist, hospital selection, field queue and 390px layout verified. No draft/ready claims exist in live data; populated countdown/proof-entry path tested only by domain tests, not live rows.
