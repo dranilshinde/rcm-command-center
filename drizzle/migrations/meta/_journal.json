@@ -127,6 +127,13 @@
       "when": 1797487687315,
       "tag": "0017_tpa_pending_claim_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797505317549,
+      "tag": "0018_short_payment_contest_rules",
+      "breakpoints": true
     }
   ]
 }

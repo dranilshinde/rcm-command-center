@@ -3353,6 +3353,68 @@ export type Database = {
           },
         ]
       }
+      short_payment_rules: {
+        Row: {
+          created_at: string
+          exclude_copay: boolean | null
+          hospital_id: string
+          id: string
+          insurer_id: string | null
+          min_amount: number
+          reply_days: number | null
+          tpa_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          exclude_copay?: boolean | null
+          hospital_id: string
+          id?: string
+          insurer_id?: string | null
+          min_amount: number
+          reply_days?: number | null
+          tpa_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          exclude_copay?: boolean | null
+          hospital_id?: string
+          id?: string
+          insurer_id?: string | null
+          min_amount?: number
+          reply_days?: number | null
+          tpa_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "short_payment_rules_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "short_payment_rules_insurer_id_fkey"
+            columns: ["insurer_id"]
+            isOneToOne: false
+            referencedRelation: "insurers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "short_payment_rules_tpa_id_fkey"
+            columns: ["tpa_id"]
+            isOneToOne: false
+            referencedRelation: "tpas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sla_rules: {
         Row: {
           created_at: string

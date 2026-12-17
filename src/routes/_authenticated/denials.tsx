@@ -5,6 +5,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader, StatCard } from "@/components/rcm/app-shell";
 import { RecoveryLetter } from "@/components/rcm/recovery-letter";
+import { ShortPaymentDesk } from "@/components/rcm/short-payment-desk";
 import { Chip, DataTable, Pager, errMsg, fmtDate, td, tr } from "@/components/rcm/claims-ui";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -57,8 +58,9 @@ function Denials() {
         <StatCard label="Denials / short payments" value={`${s?.denials ?? 0} / ${s?.shortPayments ?? 0}`} />
       </div>
       <Tabs defaultValue="list">
-        <TabsList>
+        <TabsList className="h-auto max-w-full flex-wrap justify-start">
           <TabsTrigger value="list">Recovery list</TabsTrigger>
+          <TabsTrigger value="short">Short-Payment Desk</TabsTrigger>
           <TabsTrigger value="pareto">Pareto by category</TabsTrigger>
           <TabsTrigger value="payers">By payer</TabsTrigger>
         </TabsList>
@@ -88,6 +90,9 @@ function Denials() {
             </DataTable>
           )}
           <Pager page={page} total={data?.total ?? 0} pageSize={data?.pageSize ?? 25} onPage={setPage} />
+        </TabsContent>
+        <TabsContent value="short" className="mt-3">
+          <ShortPaymentDesk actions={(d) => <>{d.status === "open" || d.status === "appealed" ? <RecoveryLetter denialId={d.id} claimId={d.claim_id} claimCode={d.claims?.claim_code ?? ""} kind={d.kind} patientName={d.claims?.patients?.full_name ?? null} reason={d.reason ?? null} /> : null}<DenialDialog d={d} /></>} />
         </TabsContent>
         <TabsContent value="pareto" className="mt-3">
           {!data?.pareto.length ? <EmptyState title="No denials yet" /> : (

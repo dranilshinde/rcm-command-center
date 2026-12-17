@@ -62,3 +62,7 @@
 ## G-24 Timely filing
 - [x] Discharge-based operational targets using existing SLA resolver; unknown evidence explicit; claim-only watchlist and field countdowns
 - [x] 148 tests pass; signed-in empty watchlist, hospital selection, field queue and 390px layout verified. No draft/ready claims exist in live data; populated countdown/proof-entry path tested only by domain tests, not live rows.
+
+## G-04 Short-Payment Desk
+- [x] Tab inside Denials & Recovery; per-hospital limit with per-TPA/insurer limits (TPA → insurer → hospital → ₹1,500), co-pay switch and reply days; letter and update actions reused
+- [x] Signed-in check: one live short payment shown, payer limit saved, claim moved below limit, limit removed. Contest-sent/overdue stages covered by tests only (no live record in that stage)
