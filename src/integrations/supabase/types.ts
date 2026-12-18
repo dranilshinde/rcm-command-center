@@ -3094,6 +3094,71 @@ export type Database = {
           },
         ]
       }
+      payer_user_assignments: {
+        Row: {
+          allowed_hospital_ids: string[] | null
+          created_at: string
+          created_by: string | null
+          id: string
+          insurer_id: string | null
+          payer_role: string
+          status: string
+          tpa_id: string | null
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          allowed_hospital_ids?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          insurer_id?: string | null
+          payer_role?: string
+          status?: string
+          tpa_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          allowed_hospital_ids?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          insurer_id?: string | null
+          payer_role?: string
+          status?: string
+          tpa_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payer_user_assignments_insurer_id_fkey"
+            columns: ["insurer_id"]
+            isOneToOne: false
+            referencedRelation: "insurers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_user_assignments_tpa_id_fkey"
+            columns: ["tpa_id"]
+            isOneToOne: false
+            referencedRelation: "tpas"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_user_assignments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permissions: {
         Row: {
           action: string
@@ -4442,8 +4507,27 @@ export type Database = {
         Returns: boolean
       }
       is_overridable_role: { Args: { _role_id: string }; Returns: boolean }
+      is_payer_user: { Args: { _user_id: string }; Returns: boolean }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      my_payer_context: { Args: Record<PropertyKey, never>; Returns: Json }
       my_permissions: { Args: Record<PropertyKey, never>; Returns: string[] }
+      payer_can_access_claim: {
+        Args: {
+          _hospital_id: string
+          _insurer_id: string
+          _tpa_id: string
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      payer_claims: {
+        Args: { _page?: number; _search?: string }
+        Returns: Json
+      }
+      payer_claims_for: {
+        Args: { _page: number; _search: string; _user_id: string }
+        Returns: Json
+      }
       pick_reminder_rule: {
         Args: {
           _hosp: string

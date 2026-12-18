@@ -73,3 +73,8 @@
 - [x] Meeting log with payer commitments (pending / kept / broken, overdue flag) in the payer dossier
 - [x] Signed-in check: contract saved with 20-day alert, briefing notice, meeting and overdue commitment saved then marked kept, grades listed for a hospital with claims; test rows removed. 164 tests pass.
 - [ ] Not built: contract alerts in the copied briefing email, automatic matching of commitments to bank receipts
+
+## Payer portal
+- [x] Phase 1: separate payer identity (one account = one insurer or TPA), staff/payer separation, limited claim list only for hospitals with an active contract; isolation checks pass (rolled back), 167 tests pass
+- [ ] Phase 2: Super Admin screen to link payer accounts, payer sign-in landing and read-only claim viewer
+- [ ] Phase 3: payer queries and approval figures with hospital-side review

@@ -44,3 +44,4 @@
 - Morning briefing: pure src/lib/daily-digest.ts feeds page and email; no patient names.
 - TPA reminders: pure src/lib/tpa-reminders.ts; tpa_reminder_runs claims the day slot before sending; reads never need send scopes.
 - Payer grade/contract rules: pure src/lib/payer-governance.ts only; one grade everywhere.
+- Payer accounts get no table policies; they read only via SQL payer_claims()/my_payer_context(), gated by payer_can_access_claim, so columns stay limited. Never mix with staff roles (trigger).

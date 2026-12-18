@@ -141,6 +141,13 @@
       "when": 1797554414143,
       "tag": "0019_payer_governance_contracts_meetings",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797565724714,
+      "tag": "0020_payer_identity_and_scoping",
+      "breakpoints": true
     }
   ]
 }
