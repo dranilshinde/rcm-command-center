@@ -58,3 +58,31 @@ export function rank<T extends { score: number | null; achieved: Numbers; name: 
 
 export const sumNumbers = (list: Numbers[]): Numbers =>
   list.reduce((t, n) => ({ cash: t.cash + n.cash, settled: t.settled + n.settled, recovered: t.recovered + n.recovered, appeals: t.appeals + n.appeals, followups: t.followups + n.followups }), { ...ZERO });
+
+export type Credit = "recorder" | "owner";
+export const CREDIT_LABEL: Record<Credit, string> = { recorder: "Recorded by", owner: "Claim owner" };
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+export const isDay = (d: string) => DAY.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`));
+export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+/** The Monday of the week a date falls in; scorecard weeks run Monday to Sunday. */
+export const mondayOf = (day: string) => addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
+export const isWeekStart = (d: string) => isDay(d) && mondayOf(d) === d;
+
+/** Monday (inclusive) to next Monday (exclusive), plus the Monday before for week-on-week comparison. */
+export const weekRange = (start: string) => ({ from: start, to: addDays(start, 7), prevFrom: addDays(start, -7) });
+
+export function weekProgress(start: string, today: string) {
+  if (today < start) return { share: 0, daysLeft: 7, days: 7 };
+  if (today >= addDays(start, 7)) return { share: 1, daysLeft: 0, days: 7 };
+  const day = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000) + 1;
+  return { share: day / 7, daysLeft: 7 - day, days: 7 };
+}
+
+/** One week's share of a monthly target: 7 days out of the month's days. Counts round up so a small target never becomes zero. */
+export function weeklyShare(monthly: Numbers, month: string): Numbers {
+  const f = 7 / daysIn(month);
+  const out = { ...ZERO };
+  for (const m of METRICS) out[m.key] = m.money ? Math.round(monthly[m.key] * f) : Math.ceil(monthly[m.key] * f);
+  return out;
+}

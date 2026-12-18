@@ -4702,7 +4702,7 @@ export type Database = {
       }
       split_receipt: { Args: { _lines: Json; _receipt: string }; Returns: Json }
       team_achievement: {
-        Args: { _from: string; _hospital: string; _to: string }
+        Args: { _by?: string; _from: string; _hospital: string; _to: string }
         Returns: {
           appeals: number
           cash: number

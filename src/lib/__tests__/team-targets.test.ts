@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ZERO, monthProgress, monthRange, overall, pace, rank, sumNumbers } from "../team-targets";
+import { ZERO, isWeekStart, mondayOf, monthProgress, monthRange, overall, pace, rank, sumNumbers, weekProgress, weekRange, weeklyShare } from "../team-targets";
 
 describe("team targets vs achievement", () => {
   it("covers exactly one calendar month, including December", () => {
@@ -45,5 +45,25 @@ describe("team targets vs achievement", () => {
 
   it("adds up a team's numbers", () => {
     expect(sumNumbers([{ ...ZERO, cash: 10, appeals: 1 }, { ...ZERO, cash: 5, followups: 3 }])).toEqual({ cash: 15, settled: 0, recovered: 0, appeals: 1, followups: 3 });
+  });
+
+  it("runs scorecard weeks Monday to Sunday, across month and year ends", () => {
+    expect(mondayOf("2026-12-18")).toBe("2026-12-14");
+    expect(mondayOf("2026-12-20")).toBe("2026-12-14");
+    expect(mondayOf("2026-12-14")).toBe("2026-12-14");
+    expect(weekRange("2026-12-28")).toEqual({ from: "2026-12-28", to: "2027-01-04", prevFrom: "2026-12-21" });
+    expect(isWeekStart("2026-12-14")).toBe(true);
+    expect(isWeekStart("2026-12-15")).toBe(false);
+  });
+
+  it("measures how much of the week has passed", () => {
+    expect(weekProgress("2026-12-14", "2026-12-18")).toEqual({ share: 5 / 7, daysLeft: 2, days: 7 });
+    expect(weekProgress("2026-12-14", "2026-12-21")).toMatchObject({ share: 1, daysLeft: 0 });
+    expect(weekProgress("2026-12-21", "2026-12-18")).toMatchObject({ share: 0, daysLeft: 7 });
+  });
+
+  it("takes one week's share of the monthly target, rounding counts up", () => {
+    expect(weeklyShare({ ...ZERO, cash: 310000, followups: 40, appeals: 1 }, "2026-12")).toEqual({ cash: 70000, settled: 0, recovered: 0, appeals: 1, followups: 10 });
+    expect(weeklyShare({ ...ZERO, cash: 280000 }, "2026-02").cash).toBe(70000);
   });
 });

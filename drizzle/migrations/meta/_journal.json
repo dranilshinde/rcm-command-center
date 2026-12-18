@@ -155,6 +155,13 @@
       "when": 1797572883136,
       "tag": "0021_team_targets_and_achievement",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797573383159,
+      "tag": "0022_team_achievement_owner_credit",
+      "breakpoints": true
     }
   ]
 }
