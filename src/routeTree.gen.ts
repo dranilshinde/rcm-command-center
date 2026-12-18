@@ -43,6 +43,7 @@ import { Route as AuthenticatedSettlementsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedSlaRulesRouteImport } from './routes/_authenticated/sla-rules'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
 import { Route as AuthenticatedTeamMembersRouteImport } from './routes/_authenticated/team-members'
+import { Route as AuthenticatedTeamTargetsRouteImport } from './routes/_authenticated/team-targets'
 import { Route as AuthenticatedTimelyFilingRouteImport } from './routes/_authenticated/timely-filing'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
@@ -244,6 +245,12 @@ const AuthenticatedTeamMembersRoute =
     path: '/team-members',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTeamTargetsRoute =
+  AuthenticatedTeamTargetsRouteImport.update({
+    id: '/team-targets',
+    path: '/team-targets',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTimelyFilingRoute =
   AuthenticatedTimelyFilingRouteImport.update({
     id: '/timely-filing',
@@ -381,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/sla-rules': typeof AuthenticatedSlaRulesRoute
   '/team': typeof AuthenticatedTeamRoute
   '/team-members': typeof AuthenticatedTeamMembersRoute
+  '/team-targets': typeof AuthenticatedTeamTargetsRoute
   '/timely-filing': typeof AuthenticatedTimelyFilingRoute
   '/users': typeof AuthenticatedUsersRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
@@ -433,6 +441,7 @@ export interface FileRoutesByTo {
   '/sla-rules': typeof AuthenticatedSlaRulesRoute
   '/team': typeof AuthenticatedTeamRoute
   '/team-members': typeof AuthenticatedTeamMembersRoute
+  '/team-targets': typeof AuthenticatedTeamTargetsRoute
   '/timely-filing': typeof AuthenticatedTimelyFilingRoute
   '/users': typeof AuthenticatedUsersRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
@@ -488,6 +497,7 @@ export interface FileRoutesById {
   '/_authenticated/sla-rules': typeof AuthenticatedSlaRulesRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/_authenticated/team-members': typeof AuthenticatedTeamMembersRoute
+  '/_authenticated/team-targets': typeof AuthenticatedTeamTargetsRoute
   '/_authenticated/timely-filing': typeof AuthenticatedTimelyFilingRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
@@ -543,6 +553,7 @@ export interface FileRouteTypes {
     | '/sla-rules'
     | '/team'
     | '/team-members'
+    | '/team-targets'
     | '/timely-filing'
     | '/users'
     | '/welcome'
@@ -595,6 +606,7 @@ export interface FileRouteTypes {
     | '/sla-rules'
     | '/team'
     | '/team-members'
+    | '/team-targets'
     | '/timely-filing'
     | '/users'
     | '/welcome'
@@ -649,6 +661,7 @@ export interface FileRouteTypes {
     | '/_authenticated/sla-rules'
     | '/_authenticated/team'
     | '/_authenticated/team-members'
+    | '/_authenticated/team-targets'
     | '/_authenticated/timely-filing'
     | '/_authenticated/users'
     | '/_authenticated/welcome'
@@ -918,6 +931,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamMembersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/team-targets': {
+      id: '/_authenticated/team-targets'
+      path: '/team-targets'
+      fullPath: '/team-targets'
+      preLoaderRoute: typeof AuthenticatedTeamTargetsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/timely-filing': {
       id: '/_authenticated/timely-filing'
       path: '/timely-filing'
@@ -1111,6 +1131,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSlaRulesRoute: typeof AuthenticatedSlaRulesRoute
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
   AuthenticatedTeamMembersRoute: typeof AuthenticatedTeamMembersRoute
+  AuthenticatedTeamTargetsRoute: typeof AuthenticatedTeamTargetsRoute
   AuthenticatedTimelyFilingRoute: typeof AuthenticatedTimelyFilingRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
@@ -1153,6 +1174,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSlaRulesRoute: AuthenticatedSlaRulesRoute,
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
   AuthenticatedTeamMembersRoute: AuthenticatedTeamMembersRoute,
+  AuthenticatedTeamTargetsRoute: AuthenticatedTeamTargetsRoute,
   AuthenticatedTimelyFilingRoute: AuthenticatedTimelyFilingRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,

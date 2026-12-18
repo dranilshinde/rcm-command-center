@@ -37,11 +37,12 @@
 - Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
 - Platform announcements publish atomically into hospital-scoped inboxes; published messages are immutable and reads come from notification acknowledgements.
 - Super Admin session carries an exact hospital count and a small preview only; the fleet paginates server-side to avoid loading the network in the browser.
-- Home-screen support is manifest-only (icons, shortcuts); no worker or offline cache; previews stay fresh.
+- Home-screen support is manifest-only; no worker or offline cache.
 - Field submissions (hand delivery or courier AWB) need private proof; SQL record_field_submission updates claim, tasks, timeline and audit atomically.
-- AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed in-code guardrails; drafts save as claim notes.
-- Placeholders: src/lib/comm-templates.ts only; outbound_messages insert-only.
-- Morning briefing: pure src/lib/daily-digest.ts; no patient names.
-- TPA reminders: pure src/lib/tpa-reminders.ts; tpa_reminder_runs claims the day slot before sending.
-- Payer grade/contract rules: pure src/lib/payer-governance.ts only.
-- Payer accounts: no table policies; read only via SQL payer_claims(); never also staff (trigger).
+- AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed guardrails; drafts save as claim notes.
+- Placeholders: comm-templates.ts only; outbound_messages insert-only.
+- Briefing: src/lib/daily-digest.ts; no patient names.
+- TPA reminders: tpa-reminders.ts; tpa_reminder_runs claims the day slot first.
+- Payer grade/contract rules: payer-governance.ts only.
+- Payer accounts: no table policies; read via SQL payer_claims(); never also staff.
+- Team targets: team-targets.ts; achievement via invoker SQL team_achievement() (RLS applies).

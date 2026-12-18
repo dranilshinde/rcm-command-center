@@ -3945,6 +3945,67 @@ export type Database = {
           },
         ]
       }
+      team_targets: {
+        Row: {
+          appeals_target: number
+          cash_target: number
+          created_at: string
+          followups_target: number
+          hospital_id: string
+          id: string
+          month: string
+          recovered_target: number
+          settled_target: number
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          appeals_target?: number
+          cash_target?: number
+          created_at?: string
+          followups_target?: number
+          hospital_id: string
+          id?: string
+          month: string
+          recovered_target?: number
+          settled_target?: number
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+        }
+        Update: {
+          appeals_target?: number
+          cash_target?: number
+          created_at?: string
+          followups_target?: number
+          hospital_id?: string
+          id?: string
+          month?: string
+          recovered_target?: number
+          settled_target?: number
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_targets_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_targets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           branch_id: string | null
@@ -4640,6 +4701,17 @@ export type Database = {
         Returns: number
       }
       split_receipt: { Args: { _lines: Json; _receipt: string }; Returns: Json }
+      team_achievement: {
+        Args: { _from: string; _hospital: string; _to: string }
+        Returns: {
+          appeals: number
+          cash: number
+          followups: number
+          recovered: number
+          settled: number
+          user_id: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

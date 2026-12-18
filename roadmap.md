@@ -79,3 +79,7 @@
 - [x] Phase 2a: Super Admin Payer Accounts screen (invite/link, hospital access, suspend, restore, revoke); checked signed in with a synthetic account, removed after. Real invitation email not sent in the check
 - [ ] Phase 2b: payer sign-in landing and read-only claim viewer
 - [ ] Phase 3: payer queries and approval figures with hospital-side review
+
+## Team targets (G-39)
+- [x] Monthly targets per person and hospital (cash, claims settled, recovered, appeals, follow-ups), live achievement credited to who recorded the work, pace (achieved / on track / lagging), ranking; staff see own line, managers the team; verified signed in with a test target
+- [ ] Credit by claim owner (dual credit) — waits until claims are assigned to people; no claim has an owner today
