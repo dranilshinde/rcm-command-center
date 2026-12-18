@@ -76,5 +76,6 @@
 
 ## Payer portal
 - [x] Phase 1: separate payer identity (one account = one insurer or TPA), staff/payer separation, limited claim list only for hospitals with an active contract; isolation checks pass (rolled back), 167 tests pass
-- [ ] Phase 2: Super Admin screen to link payer accounts, payer sign-in landing and read-only claim viewer
+- [x] Phase 2a: Super Admin Payer Accounts screen (invite/link, hospital access, suspend, restore, revoke); checked signed in with a synthetic account, removed after. Real invitation email not sent in the check
+- [ ] Phase 2b: payer sign-in landing and read-only claim viewer
 - [ ] Phase 3: payer queries and approval figures with hospital-side review

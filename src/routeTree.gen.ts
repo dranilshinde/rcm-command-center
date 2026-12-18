@@ -51,6 +51,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminBroadcastsRouteImport } from './routes/_authenticated/admin.broadcasts'
 import { Route as AuthenticatedAdminFleetRouteImport } from './routes/_authenticated/admin.fleet'
 import { Route as AuthenticatedAdminGovernmentRouteImport } from './routes/_authenticated/admin.government'
+import { Route as AuthenticatedAdminPayerAccessRouteImport } from './routes/_authenticated/admin.payer-access'
 import { Route as AuthenticatedAdminUtilizationRouteImport } from './routes/_authenticated/admin.utilization'
 import { Route as AuthenticatedClaimsIndexRouteImport } from './routes/_authenticated/claims.index'
 import { Route as AuthenticatedClaimsClaimIdRouteImport } from './routes/_authenticated/claims.$claimId'
@@ -286,6 +287,12 @@ const AuthenticatedAdminGovernmentRoute =
     path: '/government',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPayerAccessRoute =
+  AuthenticatedAdminPayerAccessRouteImport.update({
+    id: '/payer-access',
+    path: '/payer-access',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminUtilizationRoute =
   AuthenticatedAdminUtilizationRouteImport.update({
     id: '/utilization',
@@ -381,6 +388,7 @@ export interface FileRoutesByFullPath {
   '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/admin/fleet': typeof AuthenticatedAdminFleetRoute
   '/admin/government': typeof AuthenticatedAdminGovernmentRoute
+  '/admin/payer-access': typeof AuthenticatedAdminPayerAccessRoute
   '/admin/utilization': typeof AuthenticatedAdminUtilizationRoute
   '/claims/$claimId': typeof AuthenticatedClaimsClaimIdRoute
   '/hospitals/$hospitalId': typeof AuthenticatedHospitalsHospitalIdRoute
@@ -432,6 +440,7 @@ export interface FileRoutesByTo {
   '/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/admin/fleet': typeof AuthenticatedAdminFleetRoute
   '/admin/government': typeof AuthenticatedAdminGovernmentRoute
+  '/admin/payer-access': typeof AuthenticatedAdminPayerAccessRoute
   '/admin/utilization': typeof AuthenticatedAdminUtilizationRoute
   '/claims/$claimId': typeof AuthenticatedClaimsClaimIdRoute
   '/hospitals/$hospitalId': typeof AuthenticatedHospitalsHospitalIdRoute
@@ -486,6 +495,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/broadcasts': typeof AuthenticatedAdminBroadcastsRoute
   '/_authenticated/admin/fleet': typeof AuthenticatedAdminFleetRoute
   '/_authenticated/admin/government': typeof AuthenticatedAdminGovernmentRoute
+  '/_authenticated/admin/payer-access': typeof AuthenticatedAdminPayerAccessRoute
   '/_authenticated/admin/utilization': typeof AuthenticatedAdminUtilizationRoute
   '/_authenticated/claims/$claimId': typeof AuthenticatedClaimsClaimIdRoute
   '/_authenticated/hospitals/$hospitalId': typeof AuthenticatedHospitalsHospitalIdRoute
@@ -540,6 +550,7 @@ export interface FileRouteTypes {
     | '/admin/broadcasts'
     | '/admin/fleet'
     | '/admin/government'
+    | '/admin/payer-access'
     | '/admin/utilization'
     | '/claims/$claimId'
     | '/hospitals/$hospitalId'
@@ -591,6 +602,7 @@ export interface FileRouteTypes {
     | '/admin/broadcasts'
     | '/admin/fleet'
     | '/admin/government'
+    | '/admin/payer-access'
     | '/admin/utilization'
     | '/claims/$claimId'
     | '/hospitals/$hospitalId'
@@ -644,6 +656,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/broadcasts'
     | '/_authenticated/admin/fleet'
     | '/_authenticated/admin/government'
+    | '/_authenticated/admin/payer-access'
     | '/_authenticated/admin/utilization'
     | '/_authenticated/claims/$claimId'
     | '/_authenticated/hospitals/$hospitalId'
@@ -961,6 +974,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminGovernmentRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/payer-access': {
+      id: '/_authenticated/admin/payer-access'
+      path: '/payer-access'
+      fullPath: '/admin/payer-access'
+      preLoaderRoute: typeof AuthenticatedAdminPayerAccessRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/utilization': {
       id: '/_authenticated/admin/utilization'
       path: '/utilization'
@@ -1031,6 +1051,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBroadcastsRoute: typeof AuthenticatedAdminBroadcastsRoute
   AuthenticatedAdminFleetRoute: typeof AuthenticatedAdminFleetRoute
   AuthenticatedAdminGovernmentRoute: typeof AuthenticatedAdminGovernmentRoute
+  AuthenticatedAdminPayerAccessRoute: typeof AuthenticatedAdminPayerAccessRoute
   AuthenticatedAdminUtilizationRoute: typeof AuthenticatedAdminUtilizationRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
@@ -1039,6 +1060,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBroadcastsRoute: AuthenticatedAdminBroadcastsRoute,
   AuthenticatedAdminFleetRoute: AuthenticatedAdminFleetRoute,
   AuthenticatedAdminGovernmentRoute: AuthenticatedAdminGovernmentRoute,
+  AuthenticatedAdminPayerAccessRoute: AuthenticatedAdminPayerAccessRoute,
   AuthenticatedAdminUtilizationRoute: AuthenticatedAdminUtilizationRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
 }

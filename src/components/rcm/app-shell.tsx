@@ -3,6 +3,7 @@ import logo from "@/assets/rcm-buddy-logo.png.asset.json";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
+  KeyRound,
   Bell,
   Building2,
   ClipboardList,
@@ -136,6 +137,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             { label: "Government Schemes", to: "/admin/government", icon: ShieldCheck },
             { label: "Platform Utilization", to: "/admin/utilization", icon: LineChart },
             { label: "Broadcasts & Marketing", to: "/admin/broadcasts", icon: Bell },
+            { label: "Payer Accounts", to: "/admin/payer-access", icon: KeyRound },
           ],
         },
         {
