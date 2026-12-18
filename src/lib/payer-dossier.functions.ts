@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { buildPayerDossier, type DossierClaim, type DossierDenial } from "./payer-dossier-domain";
+import { contractWatch, istToday, scorePayer } from "./payer-governance";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s => Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s, "Enter a valid date");
 export const getPayerDossier = createServerFn({ method: "POST" })
@@ -46,8 +47,11 @@ export const getPayerDossier = createServerFn({ method: "POST" })
     const { data: contacts, error } = await sb.from("tpa_spocs").select("id, name, designation, email, phone, escalation_level")
       .eq(col, data.payerId).eq("status", "active").or(`hospital_id.is.null,hospital_id.eq.${data.hospitalId}`).order("escalation_level");
     if (error) throw new Error("Could not read the payer contacts.");
+    const { data: contract } = await sb.from("payer_contracts").select("reference_no, expiry_date, tariff_review_date, notice_days, cashless_tier, settlement_days, status")
+      .eq("hospital_id", data.hospitalId).eq(col, data.payerId).maybeSingle();
     const generatedAt = new Date().toISOString();
     return { hospital: hospitalResult.data, payer: payerResult.data, kind: data.kind, from: data.from, to: data.to, generatedAt,
       deductionsAvailable: Boolean(denialPermission.data), contacts: contacts ?? [],
+      score: scorePayer(claims), contract: contract ? { ...contract, watch: contractWatch(contract, istToday()) } : null,
       report: buildPayerDossier(claims, denials, Date.parse(generatedAt), payerResult.data.target_payment_days) };
   });

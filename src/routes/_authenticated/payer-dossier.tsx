@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { EmptyState, PageHeader, StatCard } from "@/components/rcm/app-shell";
+import { ContractChip, GradeBadge } from "@/components/rcm/payer-contracts";
+import { MeetingLog } from "@/components/rcm/payer-meetings";
 import { payersQuery, sessionQuery } from "@/lib/queries";
 import { getPayerDossier } from "@/lib/payer-dossier.functions";
 import { CLAIM_STATUS_LABEL, DENIAL_CATEGORIES, indianDate, inr } from "@/lib/rcm-definitions";
@@ -64,6 +66,14 @@ function Dossier({ r }: { r: Result }) {
       <div className="min-w-0"><p className="text-xs font-semibold uppercase text-primary">RCM Buddy / Leadership briefing</p><h2 className="mt-1 break-words text-2xl font-semibold">{r.payer.name}</h2><p className="mt-1 text-sm">{r.hospital.name} · {r.kind === "tpa" ? "TPA" : "Insurer"}</p><p className="mt-1 text-xs text-muted-foreground">Claim-date cohort: {indianDate(r.from)} – {indianDate(r.to)} · Prepared {indianDate(r.generatedAt)} · {d.count} accessible claims</p></div>
       <Button variant="outline" onClick={() => window.print()} className="print:hidden"><Printer className="h-4 w-4" /> Print / Save PDF</Button>
     </div>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <GradeBadge score={r.score} />
+      {r.score.graded
+        ? <span className="text-muted-foreground">{r.score.label} · realised {pct(r.score.realisation)} · deducted {pct(r.score.deduction)} · {r.score.averageDays === null ? "no payment dates" : `paid in ${r.score.averageDays.toFixed(0)} days on average`} · {r.score.concluded} concluded claims</span>
+        : <span className="text-muted-foreground">Not graded: only {r.score.concluded} concluded claims in this period (5 needed).</span>}
+      <span className="flex items-center gap-2">Contract: {r.contract ? <><ContractChip watch={r.contract.watch} /><span className="text-muted-foreground">expires {indianDate(r.contract.expiry_date)}{r.contract.settlement_days ? ` · agreed settlement ${r.contract.settlement_days} days` : ""}</span></> : <span className="text-muted-foreground">not recorded</span>}</span>
+    </div>
+    <p className="-mt-3 text-xs text-muted-foreground">Grade = realisation 60%, deductions 25%, payment speed 15%, on claims the payer has finished deciding in this period. Cash plus TDS counts as realised; deductions include any patient share, so read the grade with the figures below.</p>
     {!d.count ? <EmptyState title="No claims in this hospital / payer / date cohort" /> : <>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Approved outstanding" value={inr(d.outstanding)} hint={`${d.openCount} claims · approved less cash and TDS`} tone={d.outstanding > 0 ? "risk" : "default"} />
@@ -80,6 +90,7 @@ function Dossier({ r }: { r: Result }) {
       <section><h3 className="mb-3 text-base font-semibold">05 / Priority claim annexure</h3><p className="mb-2 text-xs text-muted-foreground">{d.topClaims.length} largest approved balances of {d.openCount} outstanding claims. Patient names are excluded from this meeting pack.</p><div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="text-xs text-muted-foreground"><tr><th className="py-2">Claim</th><th>Status</th><th>Days since submission</th><th>Outstanding</th></tr></thead><tbody>{d.topClaims.map(c => <tr key={c.id} className="border-t"><td className="py-2 font-mono text-xs"><Link to="/claims/$claimId" params={{ claimId:c.id }} className="text-primary hover:underline">{c.claim_code}</Link></td><td>{CLAIM_STATUS_LABEL[c.status] ?? c.status}</td><td>{c.age ?? "Unknown"}</td><td>{inr(c.outstanding)}</td></tr>)}</tbody></table></div></section>
     </>}
     <section><h3 className="mb-3 text-base font-semibold">Payer meeting contacts</h3>{r.contacts.length ? <ul className="divide-y border-y">{r.contacts.map(c => <li key={c.id} className="break-words py-2 text-sm"><span className="font-medium">L{c.escalation_level} · {c.name}</span>{c.designation ? ` · ${c.designation}` : ""}<p className="text-muted-foreground">{c.email ?? "No email"} · {c.phone ?? "No phone"}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">No active payer contact recorded for this hospital.</p>}</section>
+    <MeetingLog hospitalId={r.hospital.id} kind={r.kind} payerId={r.payer.id} />
     <section className="border-t pt-4"><h3 className="mb-2 text-sm font-semibold">Evidence gaps & meeting preparation</h3><ul className="list-disc space-y-1 pl-5 text-xs text-muted-foreground"><li>{d.missingSubmission} claims lack a recorded submission date; ageing and settlement TAT exclude missing dates.</li><li>Configured payer target: {r.payer.target_payment_days === null ? "not set" : `${r.payer.target_payment_days} days`}. This is not proof of a contractual deadline.</li><li>Tariff schedules, service profitability, historical status transitions and bank verification are not analysed in this pack.</li><li>Agree a named owner, due date, evidence required and next review date for every meeting commitment.</li></ul>{r.payer.relationship_notes && <div className="mt-3"><h4 className="text-xs font-medium">Recorded relationship notes</h4><p className="mt-1 whitespace-pre-wrap break-words text-sm">{r.payer.relationship_notes}</p></div>}</section>
     <footer className="border-t pt-3 text-xs text-muted-foreground">Confidential · {r.hospital.name} · Leadership review only · Figures reflect accessible records at preparation time.</footer>
   </article>;

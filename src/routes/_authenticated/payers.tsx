@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useMatch } from "@tanstack/react-router"
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
 import { EmptyState, PageHeader, StatCard, StatusChip } from "@/components/rcm/app-shell";
+import { PayerContracts } from "@/components/rcm/payer-contracts";
 import { CHANNEL_LABEL, LEVEL_LABEL, PayerDialog, SpocDialog } from "@/components/rcm/payer-editors";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -71,6 +72,7 @@ function Payers() {
           <TabsTrigger value="insurers">Insurers</TabsTrigger>
           <TabsTrigger value="tpas">TPAs</TabsTrigger>
           <TabsTrigger value="spocs">Contacts (SPOCs)</TabsTrigger>
+          <TabsTrigger value="contracts">Contracts & grades</TabsTrigger>
         </TabsList>
         <TabsContent value="insurers" className="mt-4">
           <div className="mb-2 flex justify-end"><PayerDialog kind="insurer" /></div>
@@ -87,6 +89,7 @@ function Payers() {
           <T head={["Name", "Payer", "Hospital", "Designation", "Phone", "Level", "Status", ""]}
             rows={data.spocs.map((s: any) => [s.name, s.tpa_name, s.hospital_name, s.designation ?? "—", s.phone ?? "—", LEVEL_LABEL[s.escalation_level] ?? s.escalation_level, <StatusChip key="s" status={s.status} />, <SpocDialog key="e" spoc={s} insurers={data.insurers} tpas={data.tpas} hospitals={hospitals} trigger={edit} />])} />
         </TabsContent>
+        <TabsContent value="contracts" className="mt-4"><PayerContracts /></TabsContent>
       </Tabs>
     </div>
   );

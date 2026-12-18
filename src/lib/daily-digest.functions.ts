@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { DIGEST_RULES, buildDailyDigest, istDate, type DigestClaim, type DigestPromise, type DigestQuery } from "./daily-digest";
 import { RECEIVABLE_STATUSES } from "./rcm-definitions";
+import { contractWatch } from "./payer-governance";
 
 const PAGE = 500;
 
@@ -47,5 +48,10 @@ export const getDailyDigest = createServerFn({ method: "GET" })
       for (const r of rows ?? []) if (r.commitment_date) promises.push({ ...r, commitment_date: r.commitment_date });
       if ((rows?.length ?? 0) < PAGE) break;
     }
-    return { hospital: hospital.data.name, generatedAt, digest: buildDailyDigest(claims, queries, promises, now) };
+    // Contract alerts are an extra notice; staff without payer access simply see none.
+    const { data: contractRows } = await sb.from("payer_contracts").select("id, expiry_date, tariff_review_date, notice_days, status, insurers(name), tpas(name)")
+      .eq("hospital_id", data.hospitalId).neq("status", "ended").limit(2000);
+    const contracts = (contractRows ?? []).map((c) => ({ id: c.id, payer: c.tpas?.name ?? c.insurers?.name ?? "—", ...contractWatch(c, today) }))
+      .filter((c) => c.alert).sort((a, b) => a.daysLeft - b.daysLeft);
+    return { hospital: hospital.data.name, generatedAt, contracts, digest: buildDailyDigest(claims, queries, promises, now) };
   });

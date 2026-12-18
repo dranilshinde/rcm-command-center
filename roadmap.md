@@ -66,3 +66,10 @@
 ## G-04 Short-Payment Desk
 - [x] Tab inside Denials & Recovery; per-hospital limit with per-TPA/insurer limits (TPA → insurer → hospital → ₹1,500), co-pay switch and reply days; letter and update actions reused
 - [x] Signed-in check: one live short payment shown, payer limit saved, claim moved below limit, limit removed. Contest-sent/overdue stages covered by tests only (no live record in that stage)
+
+## G-10 / G-11 / G-12 Payer governance
+- [x] Contracts with 90/60/30-day expiry and tariff-review alerts (Payers → Contracts & grades, Morning Briefing notice)
+- [x] A–D payer grade (realisation 60, deductions 25, speed 15) on concluded claims: 12-month ranking per hospital, any period in the payer dossier
+- [x] Meeting log with payer commitments (pending / kept / broken, overdue flag) in the payer dossier
+- [x] Signed-in check: contract saved with 20-day alert, briefing notice, meeting and overdue commitment saved then marked kept, grades listed for a hospital with claims; test rows removed. 164 tests pass.
+- [ ] Not built: contract alerts in the copied briefing email, automatic matching of commitments to bank receipts

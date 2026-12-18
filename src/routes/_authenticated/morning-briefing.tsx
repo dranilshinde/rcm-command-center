@@ -76,6 +76,13 @@ function MorningBriefing() {
             <StatCard label="Billed, awaiting decision" value={inr(data.digest.kpis.awaitingDecision)} hint="With the payer, no approval recorded yet" />
             <StatCard label="Open claims with payers" value={String(data.digest.kpis.openClaims)} hint="Submitted and not fully paid" />
           </div>
+          {data.contracts.length > 0 && (
+            <div className="break-inside-avoid border-l-2 border-risk pl-3 text-sm">
+              <p className="font-semibold">Payer contracts needing action · {data.contracts.length}</p>
+              <ul className="mt-1 space-y-0.5">{data.contracts.map((c) => <li key={c.id}>{c.payer} — {c.label}</li>)}</ul>
+              <Link to="/payers" className="mt-1 inline-block text-xs text-primary hover:underline print:hidden">Open contracts</Link>
+            </div>
+          )}
           {data.digest.sections.map((s) => <Section key={s.key} s={s} />)}
           <p className="text-xs text-muted-foreground">Red alert means pending more than {DIGEST_RULES.agedDays} days, or {inr(DIGEST_RULES.highValue)} or more pending over {DIGEST_RULES.highValueDays} days. Patient names and clinical details are left out so the briefing is safe to forward.</p>
         </article>

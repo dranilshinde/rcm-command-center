@@ -2894,6 +2894,206 @@ export type Database = {
           },
         ]
       }
+      payer_commitments: {
+        Row: {
+          amount: number | null
+          created_at: string
+          due_date: string | null
+          hospital_id: string
+          id: string
+          meeting_id: string
+          status: string
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          created_at?: string
+          due_date?: string | null
+          hospital_id: string
+          id?: string
+          meeting_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount?: number | null
+          created_at?: string
+          due_date?: string | null
+          hospital_id?: string
+          id?: string
+          meeting_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payer_commitments_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_commitments_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "payer_meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payer_contracts: {
+        Row: {
+          cashless_tier: string | null
+          created_at: string
+          expiry_date: string
+          hospital_id: string
+          id: string
+          insurer_id: string | null
+          notes: string | null
+          notice_days: number
+          reference_no: string | null
+          settlement_days: number | null
+          start_date: string | null
+          status: string
+          tariff_review_date: string | null
+          tpa_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cashless_tier?: string | null
+          created_at?: string
+          expiry_date: string
+          hospital_id: string
+          id?: string
+          insurer_id?: string | null
+          notes?: string | null
+          notice_days?: number
+          reference_no?: string | null
+          settlement_days?: number | null
+          start_date?: string | null
+          status?: string
+          tariff_review_date?: string | null
+          tpa_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cashless_tier?: string | null
+          created_at?: string
+          expiry_date?: string
+          hospital_id?: string
+          id?: string
+          insurer_id?: string | null
+          notes?: string | null
+          notice_days?: number
+          reference_no?: string | null
+          settlement_days?: number | null
+          start_date?: string | null
+          status?: string
+          tariff_review_date?: string | null
+          tpa_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payer_contracts_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_contracts_insurer_id_fkey"
+            columns: ["insurer_id"]
+            isOneToOne: false
+            referencedRelation: "insurers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_contracts_tpa_id_fkey"
+            columns: ["tpa_id"]
+            isOneToOne: false
+            referencedRelation: "tpas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payer_meetings: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          hospital_attendees: string | null
+          hospital_id: string
+          id: string
+          insurer_id: string | null
+          meeting_date: string
+          meeting_type: string
+          payer_attendees: string | null
+          summary: string
+          tpa_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          hospital_attendees?: string | null
+          hospital_id: string
+          id?: string
+          insurer_id?: string | null
+          meeting_date: string
+          meeting_type?: string
+          payer_attendees?: string | null
+          summary: string
+          tpa_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          hospital_attendees?: string | null
+          hospital_id?: string
+          id?: string
+          insurer_id?: string | null
+          meeting_date?: string
+          meeting_type?: string
+          payer_attendees?: string | null
+          summary?: string
+          tpa_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payer_meetings_hospital_id_fkey"
+            columns: ["hospital_id"]
+            isOneToOne: false
+            referencedRelation: "hospitals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_meetings_insurer_id_fkey"
+            columns: ["insurer_id"]
+            isOneToOne: false
+            referencedRelation: "insurers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payer_meetings_tpa_id_fkey"
+            columns: ["tpa_id"]
+            isOneToOne: false
+            referencedRelation: "tpas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       permissions: {
         Row: {
           action: string
