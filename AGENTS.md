@@ -45,4 +45,4 @@
 - TPA reminders: tpa-reminders.ts; tpa_reminder_runs claims the day slot first.
 - Payer grade/contract rules: payer-governance.ts only.
 - Payer accounts: no table policies; read via SQL payer_claims(); never also staff.
-- Team targets: team-targets.ts; achievement via invoker SQL team_achievement() (RLS applies).
+- Team targets: team-targets.ts; achievement via invoker SQL team_achievement().
