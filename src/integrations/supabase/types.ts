@@ -4517,6 +4517,10 @@ export type Database = {
         Args: { _changes: Json; _event: string; _note?: string }
         Returns: Json
       }
+      apply_hospital_setup: {
+        Args: { _data: Json; _hospital: string }
+        Returns: Json
+      }
       bootstrap_user: {
         Args: { _email: string; _full_name?: string; _user_id: string }
         Returns: string

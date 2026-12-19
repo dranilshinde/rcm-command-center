@@ -162,6 +162,13 @@
       "when": 1797573383159,
       "tag": "0022_team_achievement_owner_credit",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797653388318,
+      "tag": "0023_hospital_setup_workbook_apply",
+      "breakpoints": true
     }
   ]
 }
