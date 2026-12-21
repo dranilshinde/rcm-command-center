@@ -104,9 +104,11 @@ export async function readSetupWorkbook(file: ArrayBuffer | Uint8Array): Promise
   for (const name of wb.SheetNames) {
     const key = sheetKeyOf(name);
     const ws = wb.Sheets[name];
-    if (!key || !ws || out[key]) continue;
+    if (!key || !ws) continue;
+    if (out[key]) throw new Error("Two sheets use the same setup section. Keep only one sheet for each section.");
     const raw = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: null, raw: true, blankrows: true });
-    out[key] = raw.slice(0, 620).map((r) => (Array.isArray(r) ? r : []).slice(0, 20).map((c): Cell =>
+    if (raw.length > 620) throw new Error(`${name} has too many rows. Keep each settings sheet to 500 rows and Team to 200.`);
+    out[key] = raw.map((r) => (Array.isArray(r) ? r : []).slice(0, 20).map((c): Cell =>
       typeof c === "number" || typeof c === "boolean" ? c : c === null || c === undefined ? null : String(c).slice(0, 2100)));
   }
   return out;

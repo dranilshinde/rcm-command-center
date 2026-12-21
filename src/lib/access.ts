@@ -34,6 +34,7 @@ export const PAGE_MODULE: Record<string, string> = {
   "/ai-prompts": "settings",
   "/audit": "audit",
   "/settings": "settings",
+  "/setup-workbook": "settings",
 };
 
 export function moduleForPath(pathname: string): string | null {

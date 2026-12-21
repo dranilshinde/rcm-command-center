@@ -40,6 +40,7 @@ import { Route as AuthenticatedReconciliationRouteImport } from './routes/_authe
 import { Route as AuthenticatedRolesRouteImport } from './routes/_authenticated/roles'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSettlementsRouteImport } from './routes/_authenticated/settlements'
+import { Route as AuthenticatedSetupWorkbookRouteImport } from './routes/_authenticated/setup-workbook'
 import { Route as AuthenticatedSlaRulesRouteImport } from './routes/_authenticated/sla-rules'
 import { Route as AuthenticatedTeamRouteImport } from './routes/_authenticated/team'
 import { Route as AuthenticatedTeamMembersRouteImport } from './routes/_authenticated/team-members'
@@ -229,6 +230,12 @@ const AuthenticatedSettlementsRoute =
     path: '/settlements',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSetupWorkbookRoute =
+  AuthenticatedSetupWorkbookRouteImport.update({
+    id: '/setup-workbook',
+    path: '/setup-workbook',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSlaRulesRoute = AuthenticatedSlaRulesRouteImport.update({
   id: '/sla-rules',
   path: '/sla-rules',
@@ -385,6 +392,7 @@ export interface FileRoutesByFullPath {
   '/roles': typeof AuthenticatedRolesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/settlements': typeof AuthenticatedSettlementsRoute
+  '/setup-workbook': typeof AuthenticatedSetupWorkbookRoute
   '/sla-rules': typeof AuthenticatedSlaRulesRoute
   '/team': typeof AuthenticatedTeamRoute
   '/team-members': typeof AuthenticatedTeamMembersRoute
@@ -438,6 +446,7 @@ export interface FileRoutesByTo {
   '/roles': typeof AuthenticatedRolesRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/settlements': typeof AuthenticatedSettlementsRoute
+  '/setup-workbook': typeof AuthenticatedSetupWorkbookRoute
   '/sla-rules': typeof AuthenticatedSlaRulesRoute
   '/team': typeof AuthenticatedTeamRoute
   '/team-members': typeof AuthenticatedTeamMembersRoute
@@ -494,6 +503,7 @@ export interface FileRoutesById {
   '/_authenticated/roles': typeof AuthenticatedRolesRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/settlements': typeof AuthenticatedSettlementsRoute
+  '/_authenticated/setup-workbook': typeof AuthenticatedSetupWorkbookRoute
   '/_authenticated/sla-rules': typeof AuthenticatedSlaRulesRoute
   '/_authenticated/team': typeof AuthenticatedTeamRoute
   '/_authenticated/team-members': typeof AuthenticatedTeamMembersRoute
@@ -550,6 +560,7 @@ export interface FileRouteTypes {
     | '/roles'
     | '/settings'
     | '/settlements'
+    | '/setup-workbook'
     | '/sla-rules'
     | '/team'
     | '/team-members'
@@ -603,6 +614,7 @@ export interface FileRouteTypes {
     | '/roles'
     | '/settings'
     | '/settlements'
+    | '/setup-workbook'
     | '/sla-rules'
     | '/team'
     | '/team-members'
@@ -658,6 +670,7 @@ export interface FileRouteTypes {
     | '/_authenticated/roles'
     | '/_authenticated/settings'
     | '/_authenticated/settlements'
+    | '/_authenticated/setup-workbook'
     | '/_authenticated/sla-rules'
     | '/_authenticated/team'
     | '/_authenticated/team-members'
@@ -910,6 +923,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettlementsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/setup-workbook': {
+      id: '/_authenticated/setup-workbook'
+      path: '/setup-workbook'
+      fullPath: '/setup-workbook'
+      preLoaderRoute: typeof AuthenticatedSetupWorkbookRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/sla-rules': {
       id: '/_authenticated/sla-rules'
       path: '/sla-rules'
@@ -1128,6 +1148,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedRolesRoute: typeof AuthenticatedRolesRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSettlementsRoute: typeof AuthenticatedSettlementsRoute
+  AuthenticatedSetupWorkbookRoute: typeof AuthenticatedSetupWorkbookRoute
   AuthenticatedSlaRulesRoute: typeof AuthenticatedSlaRulesRoute
   AuthenticatedTeamRoute: typeof AuthenticatedTeamRoute
   AuthenticatedTeamMembersRoute: typeof AuthenticatedTeamMembersRoute
@@ -1171,6 +1192,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedRolesRoute: AuthenticatedRolesRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSettlementsRoute: AuthenticatedSettlementsRoute,
+  AuthenticatedSetupWorkbookRoute: AuthenticatedSetupWorkbookRoute,
   AuthenticatedSlaRulesRoute: AuthenticatedSlaRulesRoute,
   AuthenticatedTeamRoute: AuthenticatedTeamRoute,
   AuthenticatedTeamMembersRoute: AuthenticatedTeamMembersRoute,

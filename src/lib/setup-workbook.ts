@@ -117,7 +117,7 @@ export function readDate(v: Cell | undefined): string | null {
   }
   const s = String(v).trim();
   const dmy = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(s);
-  const ymd = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  const ymd = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
   const [y, m, d] = dmy ? [Number(dmy[3]), Number(dmy[2]), Number(dmy[1])] : ymd ? [Number(ymd[1]), Number(ymd[2]), Number(ymd[3])] : [0, 0, 0];
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (!y || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
@@ -238,7 +238,7 @@ export function parseSetupWorkbook(sheets: Partial<Record<SheetKey, Grid>>, refs
     const tier = str("contracts", r, "cashless_tier", "Cashless tier", 80);
     const notes = str("contracts", r, "notes", "Notes", 2000);
     const st = text(r.v["status"]);
-    const status = st ? statusByLabel.get(norm(st)) ?? (norm(st) in Object.fromEntries(Object.keys(CONTRACT_STATUS).map((k) => [norm(k), 1])) ? Object.keys(CONTRACT_STATUS).find((k) => norm(k) === norm(st)) : undefined) : null;
+    const status = st ? statusByLabel.get(norm(st)) ?? Object.keys(CONTRACT_STATUS).find((k) => norm(k) === norm(st)) : null;
     if (st && !status) issues.push({ sheet: name("contracts"), row: r.row, message: `Status "${st}" is not one of: ${Object.values(CONTRACT_STATUS).join(", ")}.` });
     if (begin && expiry && begin > expiry) issues.push({ sheet: name("contracts"), row: r.row, message: "Start date is after the expiry date." });
     if (p) once(seen, p.key, "contracts", r, "This payer");

@@ -84,3 +84,10 @@
 - [x] Monthly targets per person and hospital (cash, claims settled, recovered, appeals, follow-ups), live achievement credited to who recorded the work, pace (achieved / on track / lagging), ranking; staff see own line, managers the team; verified signed in with a test target
 - [x] Credit by claim owner as a second view (recorded-by stays the default); verified with a rolled-back assignment — no claim has an owner today, so it shows everything under 'no owner assigned'
 - [x] G-40 weekly scorecard: Monday–Sunday week vs 7 days' share of the monthly target, week-on-week change; checked on screen with a temporary target, no live activity in recent weeks
+
+## Hospital setup workbook
+- [x] Existing atomic save routine and spreadsheet library
+- [x] Guided six-sheet workbook with dropdowns and browser-side parsing
+- [x] Settings/menu entry, preview and explicit confirmation, optional staff invitations
+- [ ] Verify download, validation, atomic saving and hospital isolation
+- [ ] Run workbook tests and check phone layout

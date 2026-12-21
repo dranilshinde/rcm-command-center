@@ -118,6 +118,7 @@ const NAV: NavSection[] = [
       { label: "Master Data", to: "/master-data", icon: Database },
 { label: "AI Prompt Library", to: "/ai-prompts", icon: Sparkles },
       { label: "Audit Log", to: "/audit", icon: ScrollText },
+      { label: "Setup Workbook", to: "/setup-workbook", icon: ClipboardList },
       { label: "Settings", to: "/settings", icon: Settings },
     ],
   },
@@ -155,7 +156,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 { label: "AI Prompt Library", to: "/ai-prompts", icon: Sparkles },
             { label: "Communication Templates", to: "/communications", icon: Send },
             { label: "Audit Log", to: "/audit", icon: ScrollText },
-            { label: "Settings", to: "/settings", icon: Settings },
+            { label: "Setup Workbook", to: "/setup-workbook", icon: ClipboardList },
+      { label: "Settings", to: "/settings", icon: Settings },
           ],
         },
       ]
