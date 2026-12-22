@@ -43,8 +43,8 @@
 - Placeholders: comm-templates.ts; outbound_messages insert-only.
 - Briefing: daily-digest.ts; no patient names.
 - TPA reminders: tpa-reminders.ts; tpa_reminder_runs claims the day slot first.
-- Payer governance: payer-governance.ts only.
+- Governance: payer-governance.ts.
 - Payer accounts: no table reads; payer_claims() only; never staff.
-- Team targets: team-targets.ts; invoker team_achievement().
+- Targets: team-targets.ts; invoker team_achievement().
 
-- Hospital setup: validate on device and server; save via apply_hospital_setup, invite staff separately.
+- Setup: validate twice; apply_hospital_setup; invites separate.
