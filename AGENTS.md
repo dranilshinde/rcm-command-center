@@ -40,9 +40,11 @@
 - Home-screen support is manifest-only; no worker or offline cache.
 - Field submissions (hand delivery or courier AWB) need private proof; SQL record_field_submission updates claim, tasks, timeline and audit atomically.
 - AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed guardrails; drafts save as claim notes.
-- Placeholders: comm-templates.ts only; outbound_messages insert-only.
-- Briefing: src/lib/daily-digest.ts; no patient names.
+- Placeholders: comm-templates.ts; outbound_messages insert-only.
+- Briefing: daily-digest.ts; no patient names.
 - TPA reminders: tpa-reminders.ts; tpa_reminder_runs claims the day slot first.
-- Payer grade/contract rules: payer-governance.ts only.
-- Payer accounts: no table policies; read via SQL payer_claims(); never also staff.
-- Team targets: team-targets.ts; achievement via invoker SQL team_achievement().
+- Payer governance: payer-governance.ts only.
+- Payer accounts: no table reads; payer_claims() only; never staff.
+- Team targets: team-targets.ts; invoker team_achievement().
+
+- Hospital setup: validate on device and server; save via apply_hospital_setup, invite staff separately.

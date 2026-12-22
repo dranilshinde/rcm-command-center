@@ -89,5 +89,6 @@
 - [x] Existing atomic save routine and spreadsheet library
 - [x] Guided six-sheet workbook with dropdowns and browser-side parsing
 - [x] Settings/menu entry, preview and explicit confirmation, optional staff invitations
-- [ ] Verify download, validation, atomic saving and hospital isolation
-- [ ] Run workbook tests and check phone layout
+- [x] Download/upload review checked in signed-in preview; synthetic SQL verified five-section saving, repeat safety, rollback and hospital isolation
+- [x] All 193 tests passed; desktop and 480px phone layouts checked
+- [ ] Staff invitation email delivery: optional invitation UI is wired; no real invitation sent in this check
