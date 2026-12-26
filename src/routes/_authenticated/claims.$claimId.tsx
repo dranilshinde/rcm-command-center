@@ -21,6 +21,7 @@ import { SchemeDefense } from "@/components/rcm/scheme-defense";
 import { submissionGate } from "@/lib/scheme-deficiency-domain";
 import { ResolveGapDialog } from "@/components/rcm/resolve-gap-dialog";
 import { outstandingAmount } from "@/lib/rcm-definitions";
+import { cycleLabel, cycleRisk, isRepeat } from "@/lib/query-escalator";
 import { SubmissionProofs } from "@/components/rcm/submission-proofs";
 
 export const Route = createFileRoute("/_authenticated/claims/$claimId")({
@@ -61,6 +62,7 @@ function ClaimPage() {
     ...data.notes.map((n: any) => ({ at: n.created_at, kind: "note", title: "Note", body: n.body, who: n.author_name })),
   ].sort((x, y) => x.at.localeCompare(y.at));
 
+  const repeatQuery = data.queries.find((q: any) => q.status === "open" && isRepeat(q.cycle_number)) as { cycle_number: number; due_at: string | null } | undefined;
   return (
     <div>
       <div className="mb-2 text-[12px] text-muted-foreground"><Link to="/claims" className="hover:underline">Claims</Link> / {c.claim_code}</div>
@@ -70,6 +72,12 @@ function ClaimPage() {
         actions={<div className="flex items-center gap-2">{c.escalation_level ? <Chip value="escalated" label={`Escalated L${c.escalation_level}`} /> : null}{c.sla_due_at ? <span className={`tnum text-[12px] ${new Date(c.sla_due_at).getTime() < Date.now() ? "font-semibold text-risk" : "text-muted-foreground"}`}>SLA {c.sla_process?.replace(/_/g, " ")} due {fmtDate(c.sla_due_at)}</span> : null}<Chip value={c.status} />{c.reconciled ? <Chip value="completed" label="Letter reconciled" /> : null}<ReadinessBadge score={c.readiness_score} /></div>}
       />
 
+      {repeatQuery ? (
+        <div role="alert" className="mb-4 border-l-4 border-risk bg-risk/5 p-3 text-sm">
+          <p className="font-semibold text-risk">{cycleRisk(repeatQuery.cycle_number) === "critical" ? "Rejection warning" : "High risk"} — {cycleLabel(repeatQuery.cycle_number)} from the payer on this claim</p>
+          <p className="mt-1 text-muted-foreground">Repeat queries are often the last step before rejection. Reply by {fmtDate(repeatQuery.due_at)} and have a senior check the reply before it goes out.</p>
+        </div>
+      ) : null}
       <div className="mb-4 flex flex-wrap gap-2">
         {available.map((k) => <Button key={k} size="sm" variant={k === "submit" || k === "approve" ? "default" : "outline"} onClick={() => setAction(k)}>{ACTIONS[k].label}</Button>)}
         {["draft", "ready"].includes(c.status) ? <Button size="sm" variant="outline" asChild><Link to="/field-submission" search={{ claimId: c.id }}>Field submission & proof</Link></Button> : null}
@@ -121,7 +129,7 @@ function ClaimPage() {
             <Section title="Payer queries">
               <ul className="space-y-3">{data.queries.map((q: any) => (
                 <li key={q.id} className="text-[13px]">
-                  <div className="flex items-center gap-2"><Chip value={q.status === "open" ? "query" : "completed"} label={q.status === "open" ? "Open" : "Replied"} /><span className="font-medium">{QUERY_CATEGORIES[q.category] ?? q.category}</span><span className="tnum text-[11px] text-muted-foreground">raised {fmtDate(q.raised_at)} · reply due {fmtDate(q.due_at)}</span></div>
+                  <div className="flex items-center gap-2"><Chip value={q.status === "open" ? "query" : "completed"} label={q.status === "open" ? "Open" : "Replied"} /><span className="font-medium">{QUERY_CATEGORIES[q.category] ?? q.category}</span>{isRepeat(q.cycle_number) ? <span className="rounded border border-risk/40 bg-risk/10 px-1.5 py-0.5 text-[11px] font-semibold text-risk">{cycleLabel(q.cycle_number)}</span> : null}<span className="tnum text-[11px] text-muted-foreground">raised {fmtDate(q.raised_at)} · reply due {fmtDate(q.due_at)}</span></div>
                   <p className="mt-1 whitespace-pre-wrap">{q.query_text}</p>
                   {q.reply_text ? <p className="mt-1 whitespace-pre-wrap text-muted-foreground">Reply ({fmtDate(q.replied_at)}): {q.reply_text}</p> : null}
                 </li>
@@ -245,14 +253,16 @@ function ActionDialog({ claimId, action, approvedDefault, readiness, schemeGate,
   const [ext, setExt] = useState("");
   const [amt, setAmt] = useState(String(approvedDefault || ""));
   const [cat, setCat] = useState("documentation");
+  const [round, setRound] = useState("1");
   const [busy, setBusy] = useState(false);
   const needsNote = action === "record_query" || action === "deny" || action === "reply_query" || action === "partial_reject";
   const needsAmt = action === "approve" || action === "partial_reject";
   async function go() {
     setBusy(true);
     try {
-      await run({ data: { claimId, action, note: note || null, external_claim_no: ext || null, approved_amount: needsAmt ? Number(amt) : null, query_category: action === "record_query" ? cat : null } });
-      toast.success(ACTIONS[action].label + " — done"); invalidate(qc, claimId); onClose();
+      const r = await run({ data: { claimId, action, note: note || null, external_claim_no: ext || null, approved_amount: needsAmt ? Number(amt) : null, query_category: action === "record_query" ? cat : null, query_cycle: action === "record_query" ? Number(round) : null } });
+      if (isRepeat(r.queryCycle)) toast.warning(`Marked as ${cycleLabel(r.queryCycle)}: urgent task added with the shorter reply time.`);
+      else toast.success(ACTIONS[action].label + " — done"); invalidate(qc, claimId); onClose();
     } catch (e) { toast.error(errMsg(e)); } finally { setBusy(false); }
   }
   return (
@@ -265,10 +275,13 @@ function ActionDialog({ claimId, action, approvedDefault, readiness, schemeGate,
           {action === "record_query" ? <div><Label>Query category</Label>
             <Select value={cat} onValueChange={setCat}><SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>{Object.entries(QUERY_CATEGORIES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent></Select></div> : null}
+          {action === "record_query" ? <div><Label>Query round</Label>
+            <Select value={round} onValueChange={setRound}><SelectTrigger aria-label="Query round"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="1">Detect automatically</SelectItem><SelectItem value="2">2nd query (reply in 24 hours)</SelectItem><SelectItem value="3">3rd or later query (reply in 12 hours)</SelectItem></SelectContent></Select></div> : null}
           {action === "submit" && readiness < READINESS_WARN_BELOW ? <p className="rounded-md border border-destructive/40 bg-destructive/5 p-2 text-[12px] text-destructive">Readiness is {readiness}/100 — below {READINESS_WARN_BELOW}. Payers often reject incomplete claims. Fill the gaps first if you can.</p> : null}
           {needsAmt ? <div><Label>{action === "partial_reject" ? "Amount the payer approved (₹)" : "Approved amount (₹)"}</Label><Input inputMode="decimal" value={amt} onChange={(e) => setAmt(e.target.value)} /></div> : null}
           <div><Label>{needsNote ? (action === "deny" || action === "partial_reject" ? "Rejection reason" : action === "reply_query" ? "Reply sent to payer" : "Query from payer") : "Note (optional)"}</Label><Textarea value={note} onChange={(e) => setNote(e.target.value)} /></div>
-          {action === "record_query" ? <p className="text-[12px] text-muted-foreground">A “reply to query” task is added to the work queue, due by your query-response SLA for this payer.</p> : null}
+          {action === "record_query" ? <p className="text-[12px] text-muted-foreground">A “reply to query” task is added to the work queue, due by your query-response SLA for this payer. A 2nd query on the same claim, or wording such as “2nd query”, “re-query” or “final reminder”, is treated as a repeat: urgent, 24 hours (12 hours from the 3rd).</p> : null}
         </div>
         <DialogFooter><Button onClick={go} disabled={busy || (action === "submit" && schemeGate.blocked) || (needsNote && !note.trim())}>{busy ? "Saving…" : "Confirm"}</Button></DialogFooter>
       </DialogContent>

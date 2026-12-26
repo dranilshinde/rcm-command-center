@@ -43,6 +43,17 @@ describe("morning briefing", () => {
     ], [], now);
     expect(sec(d, "queries").rows).toMatchObject([{ id: "a", days: 3, note: "Reply overdue by 3 days" }]);
   });
+  it("puts repeat query rounds on the radar even before they fall due, highest round per claim", () => {
+    const d = buildDailyDigest([{ ...base, status: "query" }, { ...base, id: "b", status: "query" }, { ...base, id: "c", status: "query" }], [
+      { claim_id: "a", due_at: "2026-12-17T12:00:00Z", cycle_number: 2 }, { claim_id: "a", due_at: "2026-12-15T12:00:00Z", cycle_number: 3 },
+      { claim_id: "b", due_at: "2026-12-17T12:00:00Z", cycle_number: 1 }, { claim_id: "c", due_at: "2026-12-18T12:00:00Z", cycle_number: 2 },
+    ], [], now);
+    expect(sec(d, "repeat").rows.map((r) => [r.id, r.note])).toEqual([
+      ["a", "3rd query · 12h from the payer — reply overdue by 1 day"],
+      ["c", "2nd query · 24h from the payer — reply due 18 Dec 2026"],
+    ]);
+    expect(sec(d, "queries").rows.map((r) => r.id)).toEqual(["a"]);
+  });
   it("lists follow-ups due and claims not submitted 3 days after the claim date", () => {
     const d = buildDailyDigest([
       { ...base, next_followup_at: "2026-12-16T04:00:00Z" },

@@ -865,6 +865,7 @@ export type Database = {
           claim_id: string
           created_at: string
           created_by: string | null
+          cycle_number: number
           due_at: string | null
           hospital_id: string
           id: string
@@ -884,6 +885,7 @@ export type Database = {
           claim_id: string
           created_at?: string
           created_by?: string | null
+          cycle_number?: number
           due_at?: string | null
           hospital_id: string
           id?: string
@@ -902,6 +904,7 @@ export type Database = {
           claim_id?: string
           created_at?: string
           created_by?: string | null
+          cycle_number?: number
           due_at?: string | null
           hospital_id?: string
           id?: string
@@ -4645,6 +4648,7 @@ export type Database = {
         Args: { _confirm?: boolean; _id: string }
         Returns: Json
       }
+      query_cycle_from_text: { Args: { _text: string }; Returns: number }
       reconcile_receipt: {
         Args: { _claim: string; _receipt: string; _tds: number }
         Returns: Json

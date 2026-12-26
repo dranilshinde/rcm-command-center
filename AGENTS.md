@@ -36,8 +36,8 @@
 - Combined dossier PDFs are assembled in the browser with pdf-lib (src/lib/dossier-pdf.ts); attached clinical files are never uploaded, so no new patient-document storage is created.
 - Platform administration lives under /admin with server-verified Super Admin access; SQL RPCs repeat the check and return aggregate or bounded fleet data without patient/claim details.
 - Platform announcements publish atomically into hospital-scoped inboxes; published messages are immutable and reads come from notification acknowledgements.
-- Super Admin session carries an exact hospital count and a small preview only; the fleet paginates server-side to avoid loading the network in the browser.
-- Home-screen support is manifest-only; no worker or offline cache.
+- Super Admin session carries a hospital count and small preview only; the fleet paginates server-side.
+- Home screen: manifest only, no worker.
 - Field submissions (hand delivery or courier AWB) need private proof; SQL record_field_submission updates claim, tasks, timeline and audit atomically.
 - AI letters: src/lib/recovery-letter.ts tokenises identifiers before AI; ai_prompt_settings only appends house style after fixed guardrails; drafts save as claim notes.
 - Placeholders: comm-templates.ts; outbound_messages insert-only.
@@ -48,3 +48,4 @@
 - Targets: team-targets.ts; invoker team_achievement().
 
 - Setup: validate twice; apply_hospital_setup; invites separate.
+- Query rounds: SQL set_query_cycle trigger; mirror query-escalator.ts.

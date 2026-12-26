@@ -33,8 +33,8 @@ export const getDailyDigest = createServerFn({ method: "GET" })
     }
     const queries: DigestQuery[] = [];
     for (let offset = 0; ; offset += PAGE) {
-      const { data: rows, error } = await sb.from("claim_queries").select("claim_id, due_at")
-        .eq("hospital_id", data.hospitalId).eq("status", "open").lte("due_at", `${today}T23:59:59+05:30`).order("id").range(offset, offset + PAGE - 1);
+      const { data: rows, error } = await sb.from("claim_queries").select("claim_id, due_at, cycle_number")
+        .eq("hospital_id", data.hospitalId).eq("status", "open").or(`due_at.lte."${today}T23:59:59+05:30",cycle_number.gte.2`).order("id").range(offset, offset + PAGE - 1);
       if (error) throw fail();
       queries.push(...(rows ?? []));
       if ((rows?.length ?? 0) < PAGE) break;

@@ -1,3 +1,4 @@
+import { cycleLabel, isRepeat } from "./query-escalator";
 import { CLAIM_STATUS_LABEL, RECEIVABLE_STATUSES, indianDate, inr, outstandingAmount } from "./rcm-definitions";
 
 // Morning briefing engine. Pure: no patient names or clinical details ever enter it, so the email version is safe to forward.
@@ -8,7 +9,7 @@ export type DigestClaim = {
   claimed_amount: number; approved_amount: number; settled_amount: number; tds_amount: number; adjusted_amount: number;
   payer: string | null;
 };
-export type DigestQuery = { claim_id: string; due_at: string | null };
+export type DigestQuery = { claim_id: string; due_at: string | null; cycle_number?: number };
 export type DigestPromise = { claim_id: string; commitment_date: string; commitment_amount: number | null; created_at: string };
 export type DigestRow = { id: string; claim_code: string; payer: string; status: string; amount: number; days: number; note: string };
 export type DigestSection = { key: string; title: string; hint: string; count: number; amount: number; rows: DigestRow[] };
@@ -52,9 +53,18 @@ export function buildDailyDigest(claims: DigestClaim[], queries: DigestQuery[], 
   }
 
   const queryRows = new Map<string, DigestRow>();
+  // Repeat rounds are listed even before they fall due: a 2nd or 3rd query is the last chance before rejection.
+  const repeatRows = new Map<string, DigestRow & { cycle: number }>();
   for (const q of queries) {
     const c = byId.get(q.claim_id);
-    if (!c || !q.due_at) continue;
+    if (!c) continue;
+    const cycle = Number(q.cycle_number ?? 1);
+    if (isRepeat(cycle) && cycle > (repeatRows.get(c.id)?.cycle ?? 1)) {
+      const late = q.due_at ? daysBetween(today, dayOf(q.due_at)) : 0;
+      const when = !q.due_at ? "no reply date set" : late > 0 ? `reply overdue by ${late} day${late === 1 ? "" : "s"}` : late === 0 ? "reply due today" : `reply due ${indianDate(dayOf(q.due_at))}`;
+      repeatRows.set(c.id, { ...row(c, Math.max(late, 0), `${cycleLabel(cycle)} from the payer — ${when}`), cycle });
+    }
+    if (!q.due_at) continue;
     const late = daysBetween(today, dayOf(q.due_at));
     if (late < 0) continue;
     const prev = queryRows.get(c.id);
@@ -84,6 +94,7 @@ export function buildDailyDigest(claims: DigestClaim[], queries: DigestQuery[], 
     },
     sections: [
       section("red", "Red alerts", "Old or high-value claims that need a senior push today", red, byAmount),
+      section("repeat", "Repeat query radar", "2nd or later query on the same claim — high rejection risk, reply within 24 hours (12 hours from the 3rd)", [...repeatRows.values()].map(({ cycle: _cycle, ...r }) => r), byDays),
       section("promises", "Broken payment promises", "The promised date has passed and no payment is recorded", broken, byDays),
       section("queries", "Query replies due", "Open payer queries due today or already overdue", [...queryRows.values()], byDays),
       section("followups", "Follow-ups due", "Payer follow-ups planned for today or earlier", followups, byDays),

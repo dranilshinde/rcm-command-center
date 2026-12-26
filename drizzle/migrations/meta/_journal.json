@@ -169,6 +169,13 @@
       "when": 1797653388318,
       "tag": "0023_hospital_setup_workbook_apply",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798315322227,
+      "tag": "0024_query_cycle_escalation",
+      "breakpoints": true
     }
   ]
 }

@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { updateTasks } from "@/lib/claims.functions";
 import { inr } from "@/lib/claims-domain";
 import { assigneesQuery, tasksQuery } from "@/lib/claims-queries";
+import { cycleLabel, cycleRisk, isRepeat } from "@/lib/query-escalator";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/work-queue")({
@@ -36,6 +37,7 @@ const VIEWS: { key: string; label: string; count?: "mine" | "unassigned" | "over
   { key: "high_priority", label: "High priority" },
   { key: "high_value", label: "High value (₹1L+)" },
   { key: "query", label: "Query pending" },
+  { key: "repeat_query", label: "Repeat queries (2nd+)" },
   { key: "followup", label: "Payer follow-ups" },
   { key: "escalated", label: "Escalated" },
   { key: "completed", label: "Completed" },
@@ -73,7 +75,7 @@ function WorkQueue() {
               return (
                 <tr key={t.id} className={tr}>
                   <td className={td}><Checkbox checked={sel.includes(t.id)} onCheckedChange={(v) => setSel(v ? [...sel, t.id] : sel.filter((x) => x !== t.id))} aria-label="Select task" /></td>
-                  <td className={`${td} font-medium`}>{t.title}{t.description ? <p className="max-w-md truncate text-[12px] font-normal text-muted-foreground">{t.description}</p> : null}</td>
+                  <td className={`${td} font-medium`}>{t.title}{isRepeat(t.query_cycle) ? <span className={cn("ml-2 inline-flex whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-semibold", cycleRisk(t.query_cycle) === "critical" ? "border-risk bg-risk text-risk-foreground" : "border-risk/40 bg-risk/10 text-risk")}>{cycleLabel(t.query_cycle)}</span> : null}{t.description ? <p className="max-w-md truncate text-[12px] font-normal text-muted-foreground">{t.description}</p> : null}</td>
                   <td className={td}>{t.claim_id ? <Link to="/claims/$claimId" params={{ claimId: t.claim_id }} className="tnum text-primary hover:underline">{t.claims?.claim_code}</Link> : "—"}</td>
                   <td className={`${td} text-muted-foreground`}>{t.hospitals?.name}</td>
                   <td className={`${td} tnum`}>{inr(t.amount_at_stake)}</td>

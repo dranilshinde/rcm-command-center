@@ -49,7 +49,7 @@ function MorningBriefing() {
   return (
     <div>
       <div className="print:hidden">
-        <PageHeader title="Morning Briefing" description="What needs action today: old and high-value claims, broken payment promises, query replies and follow-ups due, and claims not yet submitted." />
+        <PageHeader title="Morning Briefing" description="What needs action today: old and high-value claims, repeat payer queries, broken payment promises, query replies and follow-ups due, and claims not yet submitted." />
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <Select value={hospitalId} onValueChange={setHospitalId}>
             <SelectTrigger className="h-9 w-auto min-w-56" aria-label="Hospital"><SelectValue placeholder="Choose hospital" /></SelectTrigger>
