@@ -3780,6 +3780,7 @@ export type Database = {
           last_reminded_at: string | null
           organization_id: string
           priority: string
+          query_cycle: number | null
           rule_id: string | null
           spoc_id: string | null
           status: string
@@ -3808,6 +3809,7 @@ export type Database = {
           last_reminded_at?: string | null
           organization_id: string
           priority?: string
+          query_cycle?: number | null
           rule_id?: string | null
           spoc_id?: string | null
           status?: string
@@ -3835,6 +3837,7 @@ export type Database = {
           last_reminded_at?: string | null
           organization_id?: string
           priority?: string
+          query_cycle?: number | null
           rule_id?: string | null
           spoc_id?: string | null
           status?: string

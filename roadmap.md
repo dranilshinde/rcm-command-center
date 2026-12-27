@@ -92,3 +92,9 @@
 - [x] Download/upload review checked in signed-in preview; synthetic SQL verified five-section saving, repeat safety, rollback and hospital isolation
 - [x] All 193 tests passed; desktop and 480px phone layouts checked
 - [ ] Staff invitation email delivery: optional invitation UI is wired; no real invitation sent in this check
+
+## C-02 Repeat payer queries
+- [x] Detection from query wording and claim history; staff can raise the suggested round
+- [x] Shared SQL insert gate: rounds, shortened deadline and urgent tasks for claim and email review paths
+- [x] Claim warning, Work Queue repeat-query filter and badges, Morning Briefing radar
+- [x] 200 tests pass; signed-in query recording, urgent task with countdown, reload-safe filter and populated briefing verified; synthetic SQL confirmed round/task/deadline consistency. Temporary test claim removed.

@@ -50,7 +50,7 @@ describe("morning briefing", () => {
     ], [], now);
     expect(sec(d, "repeat").rows.map((r) => [r.id, r.note])).toEqual([
       ["a", "3rd query · 12h from the payer — reply overdue by 1 day"],
-      ["c", "2nd query · 24h from the payer — reply due 18 Dec 2026"],
+      ["c", "2nd query · 24h from the payer — reply due 18-12-2026"],
     ]);
     expect(sec(d, "queries").rows.map((r) => r.id)).toEqual(["a"]);
   });

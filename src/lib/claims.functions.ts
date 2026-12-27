@@ -7,7 +7,6 @@ import {
 } from "./claims-domain";
 
 import { outstandingAmount } from "./rcm-definitions";
-import { cycleLabel, isRepeat } from "./query-escalator";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 type Sb = SupabaseClient<Database>;
@@ -326,17 +325,16 @@ export const runClaimAction = createServerFn({ method: "POST" })
     });
 
     // The database works out the query round and shortens the deadline for repeat rounds; read both back.
-    let queryCycle = 1, queryDue: string | null = null;
+    let queryCycle = 1;
     if (data.action === "record_query") {
       const { data: saved, error: queryError } = await sb.from("claim_queries").insert({
         organization_id: c.organization_id, hospital_id: c.hospital_id, claim_id: c.id, category: data.query_category || "documentation",
         query_text: data.note!, due_at: inHours(slaH ?? 48), cycle_number: data.query_cycle ?? 1, created_by: context.userId,
       }).select("cycle_number, due_at").single();
       if (queryError) throw new Error(friendly(queryError.message, "query"));
-      queryCycle = saved.cycle_number; queryDue = saved.due_at;
-      if (isRepeat(queryCycle) && queryDue) await sb.from("claims").update({ sla_due_at: queryDue }).eq("id", c.id);
+      queryCycle = saved.cycle_number;
+      // The same insert also updates the claim reply deadline and opens its task.
     }
-    const repeat = isRepeat(queryCycle);
     if (data.action === "reply_query") {
       await sb.from("claim_queries").update({ status: "replied", reply_text: data.note ?? null, replied_at: new Date().toISOString(), replied_by: context.userId, updated_by: context.userId })
         .eq("claim_id", c.id).eq("status", "open");
@@ -351,9 +349,7 @@ export const runClaimAction = createServerFn({ method: "POST" })
         .eq("claim_id", c.id).in("task_type", resolves[data.action]!).in("status", ACTIVE_TASK_STATUSES);
     }
     const next: Partial<Record<ClaimAction, { title: string; type: string; hours: number; priority?: string }>> = {
-      record_query: repeat
-        ? { title: `Reply to repeat payer query (${cycleLabel(queryCycle)}) — ${c.claim_code}`, type: "query", hours: slaH ?? 48, priority: "urgent" }
-        : { title: `Reply to payer query — ${c.claim_code}`, type: "query", hours: slaH ?? 48, priority: "high" },
+      // Query reply tasks are opened atomically by open_query_reply_task (also used by reviewed emails).
       deny: { title: `Review denial — ${c.claim_code}`, type: "denial", hours: 72, priority: "high" },
       partial_reject: { title: `Review partial rejection — ${c.claim_code}`, type: "denial", hours: 72, priority: "high" },
       appeal: { title: `Follow up appeal — ${c.claim_code}`, type: "appeal_followup", hours: 24 * 15, priority: "high" },
@@ -366,7 +362,7 @@ export const runClaimAction = createServerFn({ method: "POST" })
         organization_id: c.organization_id, hospital_id: c.hospital_id, branch_id: c.branch_id,
         claim_id: c.id, entity_id: c.id, title: n.title, task_type: n.type, priority: n.priority ?? "normal",
         description: data.note || null, assigned_to: c.assigned_to,
-        due_at: repeat && queryDue ? queryDue : new Date(Date.now() + n.hours * 3600e3).toISOString(),
+        due_at: new Date(Date.now() + n.hours * 3600e3).toISOString(),
         amount_at_stake: Number(data.approved_amount ?? c.approved_amount ?? c.claimed_amount), created_by: context.userId,
       });
     }
@@ -498,7 +494,7 @@ export const listTasks = createServerFn({ method: "GET" })
     const now = new Date();
     const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
     let q = context.supabase.from("tasks")
-      .select("id, title, description, status, priority, task_type, due_at, amount_at_stake, escalation_level, claim_id, hospital_id, assigned_to, hospitals(name), claims(claim_code, status), profiles:assigned_to(full_name)", { count: "exact" })
+      .select("id, title, description, status, priority, task_type, due_at, amount_at_stake, escalation_level, query_cycle, claim_id, hospital_id, assigned_to, hospitals(name), claims(claim_code, status), profiles:assigned_to(full_name)", { count: "exact" })
       .order("due_at", { ascending: true, nullsFirst: false })
       .range((page - 1) * PAGE, page * PAGE - 1);
     if (data.view === "completed") q = q.in("status", ["completed", "cancelled"]);
@@ -511,12 +507,7 @@ export const listTasks = createServerFn({ method: "GET" })
       case "high_priority": q = q.in("priority", ["high", "urgent"]); break;
       case "high_value": q = q.gte("amount_at_stake", 100000); break;
       case "query": q = q.eq("task_type", "query"); break;
-      case "repeat_query": {
-        const { data: open } = await context.supabase.from("claim_queries").select("claim_id").eq("status", "open").gte("cycle_number", 2).order("due_at").limit(500);
-        const ids = [...new Set((open ?? []).map((r) => r.claim_id))];
-        q = q.eq("task_type", "query").in("claim_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
-        break;
-      }
+      case "repeat_query": q = q.eq("task_type", "query").gte("query_cycle", 2); break;
       case "followup": q = q.in("task_type", ["payer_followup", "commitment_missed", "payment_followup"]); break;
       case "team": {
         const { data: mine } = await context.supabase.from("team_members").select("team_id").eq("user_id", context.userId);
@@ -531,14 +522,6 @@ export const listTasks = createServerFn({ method: "GET" })
     const { data: rows, count, error } = await q;
     if (error) throw new Error("You do not have permission to view the work queue.");
 
-    // Query round for the query tasks on this page, so repeat rounds stand out in every view.
-    const queryClaims = [...new Set((rows ?? []).filter((t) => t.task_type === "query" && t.claim_id).map((t) => t.claim_id!))];
-    const { data: rounds } = queryClaims.length
-      ? await context.supabase.from("claim_queries").select("claim_id, cycle_number").eq("status", "open").in("claim_id", queryClaims)
-      : { data: [] as { claim_id: string; cycle_number: number }[] };
-    const roundOf = new Map<string, number>();
-    for (const r of rounds ?? []) roundOf.set(r.claim_id, Math.max(roundOf.get(r.claim_id) ?? 1, r.cycle_number));
-
     const base = () => context.supabase.from("tasks").select("id", { count: "exact", head: true }).in("status", ACTIVE_TASK_STATUSES);
     const [mine, unassigned, overdue, dueToday] = await Promise.all([
       base().eq("assigned_to", context.userId),
@@ -547,7 +530,7 @@ export const listTasks = createServerFn({ method: "GET" })
       base().gte("due_at", now.toISOString()).lte("due_at", endOfDay.toISOString()),
     ]);
     return {
-      rows: (rows ?? []).map((t) => ({ ...t, query_cycle: t.task_type === "query" && t.claim_id ? (roundOf.get(t.claim_id) ?? 1) : null })) as any[], total: count ?? 0, pageSize: PAGE,
+      rows: (rows ?? []) as any[], total: count ?? 0, pageSize: PAGE,
       counts: { mine: mine.count ?? 0, unassigned: unassigned.count ?? 0, overdue: overdue.count ?? 0, due_today: dueToday.count ?? 0 },
     };
   });

@@ -176,6 +176,13 @@
       "when": 1798315322227,
       "tag": "0024_query_cycle_escalation",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798340807227,
+      "tag": "0025_shared_repeat_query_tasks",
+      "breakpoints": true
     }
   ]
 }

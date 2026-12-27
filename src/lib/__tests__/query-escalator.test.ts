@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cycleDueAt, cycleHours, cycleLabel, cycleRisk, detectCycleFromText, effectiveCycle, isRepeat } from "../query-escalator";
+import { cycleDueAt, cycleHours, cycleLabel, cycleRisk, detectCycleFromText, effectiveCycle, isRepeat, queryCountdown } from "../query-escalator";
 
 describe("repeat payer query rules", () => {
   it("reads the round from the payer's wording", () => {
@@ -33,6 +33,12 @@ describe("repeat payer query rules", () => {
     expect(cycleDueAt(2, raised, raised + 48 * h)).toBe(raised + 24 * h);
     expect(cycleDueAt(3, raised, raised + 48 * h)).toBe(raised + 12 * h);
     expect(cycleDueAt(2, raised, raised + 6 * h)).toBe(raised + 6 * h);
+  });
+  it("counts remaining reply time and marks overdue deadlines", () => {
+    const now = Date.parse("2026-12-26T20:00:00Z");
+    expect(queryCountdown("2026-12-27T08:00:00Z", now)).toBe("12h 0m to reply");
+    expect(queryCountdown("2026-12-26T19:30:00Z", now)).toBe("Overdue by 30m");
+    expect(queryCountdown(null, now)).toBe("Reply date not set");
   });
   it("labels the round for staff", () => {
     expect(cycleLabel(1)).toBe("1st query");

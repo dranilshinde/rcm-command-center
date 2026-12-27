@@ -53,7 +53,7 @@ export function buildDailyDigest(claims: DigestClaim[], queries: DigestQuery[], 
   }
 
   const queryRows = new Map<string, DigestRow>();
-  // Repeat rounds are listed even before they fall due: a 2nd or 3rd query is the last chance before rejection.
+  // Repeat rounds are listed even before they fall due: a repeat query needs earlier attention.
   const repeatRows = new Map<string, DigestRow & { cycle: number }>();
   for (const q of queries) {
     const c = byId.get(q.claim_id);
@@ -94,7 +94,7 @@ export function buildDailyDigest(claims: DigestClaim[], queries: DigestQuery[], 
     },
     sections: [
       section("red", "Red alerts", "Old or high-value claims that need a senior push today", red, byAmount),
-      section("repeat", "Repeat query radar", "2nd or later query on the same claim — high rejection risk, reply within 24 hours (12 hours from the 3rd)", [...repeatRows.values()].map(({ cycle: _cycle, ...r }) => r), byDays),
+      section("repeat", "Repeat query radar", "2nd or later query on the same claim — urgent reply within 24 hours (12 hours from the 3rd)", [...repeatRows.values()].map(({ cycle: _cycle, ...r }) => r), byDays),
       section("promises", "Broken payment promises", "The promised date has passed and no payment is recorded", broken, byDays),
       section("queries", "Query replies due", "Open payer queries due today or already overdue", [...queryRows.values()], byDays),
       section("followups", "Follow-ups due", "Payer follow-ups planned for today or earlier", followups, byDays),

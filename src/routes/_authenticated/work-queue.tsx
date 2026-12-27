@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { updateTasks } from "@/lib/claims.functions";
 import { inr } from "@/lib/claims-domain";
 import { assigneesQuery, tasksQuery } from "@/lib/claims-queries";
-import { cycleLabel, cycleRisk, isRepeat } from "@/lib/query-escalator";
+import { cycleLabel, cycleRisk, isRepeat, queryCountdown } from "@/lib/query-escalator";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/work-queue")({
@@ -24,6 +24,10 @@ export const Route = createFileRoute("/_authenticated/work-queue")({
       { property: "og:title", content: "Work Queue — RCM Buddy" },
       { property: "og:description", content: "Claim tasks by owner, due date, priority and value." },
     ],
+  }),
+  validateSearch: (s: Record<string, unknown>): { view?: string; page?: number } => ({
+    ...(typeof s["view"] === "string" ? { view: s["view"] } : {}),
+    ...(Number.isFinite(Number(s["page"])) ? { page: Number(s["page"]) } : {}),
   }),
   component: WorkQueue,
 });
@@ -44,8 +48,10 @@ const VIEWS: { key: string; label: string; count?: "mine" | "unassigned" | "over
 ];
 
 function WorkQueue() {
-  const [view, setView] = useState("mine");
-  const [page, setPage] = useState(1);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const view = VIEWS.some((v) => v.key === search.view) ? search.view! : "mine";
+  const page = Math.max(1, Math.floor(search.page ?? 1));
   const [sel, setSel] = useState<string[]>([]);
   const { data, isFetching, error } = useQuery({ ...tasksQuery({ view, page }), placeholderData: (p) => p });
   const rows = data?.rows ?? [];
@@ -56,7 +62,7 @@ function WorkQueue() {
       <PageHeader title="Work Queue" description="Tasks are created automatically from claims and your SLA and reminder rules: discharge handover, payer queries, quiet claims, missed commitments, denials and short payments." />
       <div className="mb-3 flex flex-wrap gap-1">
         {VIEWS.map((v) => (
-          <button key={v.key} onClick={() => { setView(v.key); setPage(1); setSel([]); }}
+          <button key={v.key} onClick={() => { void navigate({ search: { view: v.key, page: 1 } }); setSel([]); }}
             className={cn("rounded-md border px-2.5 py-1 text-[12px]", view === v.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>
             {v.label}{v.count && data ? <span className="tnum ml-1 opacity-75">{data.counts[v.count]}</span> : null}
           </button>
@@ -79,7 +85,7 @@ function WorkQueue() {
                   <td className={td}>{t.claim_id ? <Link to="/claims/$claimId" params={{ claimId: t.claim_id }} className="tnum text-primary hover:underline">{t.claims?.claim_code}</Link> : "—"}</td>
                   <td className={`${td} text-muted-foreground`}>{t.hospitals?.name}</td>
                   <td className={`${td} tnum`}>{inr(t.amount_at_stake)}</td>
-                  <td className={cn(td, "tnum", overdue && "font-semibold text-risk")}>{fmtDate(t.due_at)}{overdue ? " · overdue" : ""}</td>
+                  <td className={cn(td, "tnum", overdue && "font-semibold text-risk")}>{fmtDate(t.due_at)}{overdue ? " · overdue" : ""}{isRepeat(t.query_cycle) ? <p className="text-[11px]">{queryCountdown(t.due_at, now)}</p> : null}</td>
                   <td className={td}><Chip value={t.priority} /></td>
                   <td className={td}><Chip value={t.status} />{t.escalation_level ? <span className="ml-1"><Chip value="escalated" label={`L${t.escalation_level}`} /></span> : null}</td>
                   <td className={`${td} text-muted-foreground`}>{t.profiles?.full_name ?? "Unassigned"}</td>
@@ -88,7 +94,7 @@ function WorkQueue() {
             })}
           </DataTable>
         )}
-      <Pager page={page} total={data?.total ?? 0} pageSize={data?.pageSize ?? 25} onPage={(p) => { setPage(p); setSel([]); }} />
+      <Pager page={page} total={data?.total ?? 0} pageSize={data?.pageSize ?? 25} onPage={(p) => { void navigate({ search: { view, page: p } }); setSel([]); }} />
     </div>
   );
 }

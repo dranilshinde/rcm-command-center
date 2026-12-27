@@ -34,3 +34,12 @@ export function cycleDueAt(cycle: number, raisedAtMs: number, normalDueMs: numbe
   const h = cycleHours(cycle);
   return h ? Math.min(normalDueMs, raisedAtMs + h * 3600e3) : normalDueMs;
 }
+
+/** Time left at the moment the view is loaded; it never changes the saved deadline. */
+export function queryCountdown(dueAt: string | null | undefined, now: number): string {
+  if (!dueAt || !Number.isFinite(Date.parse(dueAt))) return "Reply date not set";
+  const diff = Date.parse(dueAt) - now;
+  const minutes = Math.ceil(Math.abs(diff) / 60000);
+  const time = minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60}m` : `${minutes}m`;
+  return diff <= 0 ? `Overdue by ${time}` : `${time} to reply`;
+}

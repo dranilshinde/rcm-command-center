@@ -21,7 +21,7 @@ import { SchemeDefense } from "@/components/rcm/scheme-defense";
 import { submissionGate } from "@/lib/scheme-deficiency-domain";
 import { ResolveGapDialog } from "@/components/rcm/resolve-gap-dialog";
 import { outstandingAmount } from "@/lib/rcm-definitions";
-import { cycleLabel, cycleRisk, isRepeat } from "@/lib/query-escalator";
+import { cycleLabel, cycleRisk, isRepeat, queryCountdown } from "@/lib/query-escalator";
 import { SubmissionProofs } from "@/components/rcm/submission-proofs";
 
 export const Route = createFileRoute("/_authenticated/claims/$claimId")({
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/_authenticated/claims/$claimId")({
 });
 
 function invalidate(qc: ReturnType<typeof useQueryClient>, id: string) {
-  ["claims", "tasks", "claim-stats", "admissions"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  ["claims", "tasks", "claim-stats", "admissions", "daily-digest"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
   qc.invalidateQueries({ queryKey: ["claim", id] });
 }
 
@@ -75,7 +75,7 @@ function ClaimPage() {
       {repeatQuery ? (
         <div role="alert" className="mb-4 border-l-4 border-risk bg-risk/5 p-3 text-sm">
           <p className="font-semibold text-risk">{cycleRisk(repeatQuery.cycle_number) === "critical" ? "Rejection warning" : "High risk"} — {cycleLabel(repeatQuery.cycle_number)} from the payer on this claim</p>
-          <p className="mt-1 text-muted-foreground">Repeat queries are often the last step before rejection. Reply by {fmtDate(repeatQuery.due_at)} and have a senior check the reply before it goes out.</p>
+          <p className="mt-1 text-muted-foreground">{queryCountdown(repeatQuery.due_at, Date.now())}. Reply by {fmtDate(repeatQuery.due_at)} and have a senior check the reply before it goes out.</p>
         </div>
       ) : null}
       <div className="mb-4 flex flex-wrap gap-2">
