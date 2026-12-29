@@ -168,9 +168,9 @@
 
 @media print {
   @page { size: A4; margin: 12mm; }
-  body:has(.payer-dossier) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .payer-dossier tr, .payer-dossier li { break-inside: avoid; }
-  .payer-dossier h3 { break-after: avoid; }
-  .payer-dossier table { font-size: 10px; }
-  .payer-dossier .overflow-x-auto { overflow: visible; }
+  body:has(:is(.payer-dossier, .print-report)) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  :is(.payer-dossier, .print-report) tr, :is(.payer-dossier, .print-report) li { break-inside: avoid; }
+  :is(.payer-dossier, .print-report) h3 { break-after: avoid; }
+  :is(.payer-dossier, .print-report) table { font-size: 10px; }
+  :is(.payer-dossier, .print-report) .overflow-x-auto { overflow: visible; }
 }

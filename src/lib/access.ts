@@ -21,6 +21,7 @@ export const PAGE_MODULE: Record<string, string> = {
   "/denials": "denials",
   "/action-plans": "ar",
   "/payer-dossier": "ar",
+  "/cfo-report": "settlements",
   "/hospital-groups": "hospitals",
   "/hospitals": "hospitals",
   "/onboarding": "hospitals",

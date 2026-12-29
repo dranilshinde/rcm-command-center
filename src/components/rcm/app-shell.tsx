@@ -102,6 +102,7 @@ const NAV: NavSection[] = [
     title: "7 · Leadership intelligence",
     items: [
       { label: "Executive Companion", to: "/action-plans", icon: Mic },
+      { label: "CFO Report Pack", to: "/cfo-report", icon: LineChart },
       { label: "CXO Payer Dossier", to: "/payer-dossier", icon: ClipboardList },
     ],
   },
