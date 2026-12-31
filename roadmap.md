@@ -98,3 +98,11 @@
 - [x] Shared SQL insert gate: rounds, shortened deadline and urgent tasks for claim and email review paths
 - [x] Claim warning, Work Queue repeat-query filter and badges, Morning Briefing radar
 - [x] 200 tests pass; signed-in query recording, urgent task with countdown, reload-safe filter and populated briefing verified; synthetic SQL confirmed round/task/deadline consistency. Temporary test claim removed.
+
+## Loading layouts (skeletons)
+- [x] Shared SkeletonContainer (200ms crossfade, 3s slow notice, reduced motion) on Morning Briefing, Claim detail, Work Queue, CFO Report Pack and Field Submission; checked signed in on a slowed connection, desktop and phone
+
+## G-36 CFO Report Pack
+- [x] Calculations, screen, Excel and PDF built; calculation tests pass and the screen opens signed in
+- [ ] Check with a hospital that has claims, and open the downloaded Excel and PDF
+- [ ] Note wrongly blames the user's role for a missing clean claim rate when no claims are decided yet

@@ -18,6 +18,8 @@ import {
 import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/components/rcm/app-shell";
 import { Chip, ReadinessBadge, errMsg, fmtDate } from "@/components/rcm/claims-ui";
+import { Bone, SkeletonContainer } from "@/components/rcm/skeletons/skeleton-container";
+import { FieldClaimSkeleton, FieldQueueSkeleton } from "@/components/rcm/skeletons/field-submission-skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -117,7 +119,7 @@ function FieldSubmissionPage() {
   const queryClient = useQueryClient();
   const record = useServerFn(recordFieldSubmission);
   const canEdit = session.isSuperAdmin || session.permissions.includes("claims.EDIT");
-  const { data, isFetching, error } = useQuery(
+  const { data, isFetching, isPlaceholderData, error } = useQuery(
     fieldClaimsQuery({
       ...(selectedId ? { claimId: selectedId } : {}),
       ...(search && !selectedId ? { search } : {}),
@@ -125,6 +127,7 @@ function FieldSubmissionPage() {
     }),
   );
   const rows = (data?.rows ?? []) as ClaimRow[];
+  const loading = !error && (!data || (isPlaceholderData && rows.length === 0));
   const selected = rows.find((claim) => claim.id === selectedId) ?? null;
   const payer = selected
     ? `${selected.admissions?.insurers?.name ?? ""} ${selected.admissions?.tpas?.name ?? ""}`
@@ -287,12 +290,14 @@ function FieldSubmissionPage() {
             ) : null}
           </div>
           <div className="mb-3 flex items-center justify-between text-[13px] text-muted-foreground">
-            <span>{isFetching ? "Searching…" : `${data?.total ?? 0} awaiting submission`}</span>
+            <span>{loading ? <Bone className="h-3 w-36" /> : isFetching ? "Updating…" : `${data?.total ?? 0} awaiting submission`}</span>
             <Link to="/timely-filing" className="text-primary">Full filing watchlist</Link>
           </div>
           {error ? (
             <EmptyState title="Could not load the submission queue" description={errMsg(error)} />
-          ) : rows.length === 0 && !isFetching ? (
+          ) : (
+            <SkeletonContainer loading={loading} label="Loading claims awaiting submission" skeleton={<FieldQueueSkeleton />}>
+            {rows.length === 0 ? (
             <EmptyState
               title="No claims awaiting submission"
               description="Try another search, or prepare a claim from the Claims desk first."
@@ -350,10 +355,12 @@ function FieldSubmissionPage() {
                 );
               })}
             </div>
+            )}
+            </SkeletonContainer>
           )}
         </>
       ) : selected ? (
-        <form onSubmit={complete} className="space-y-4 pb-8">
+        <form onSubmit={complete} className="animate-in fade-in-0 space-y-4 pb-8 duration-200 ease-out motion-reduce:animate-none">
           <button
             type="button"
             onClick={() => {
@@ -611,7 +618,7 @@ function FieldSubmissionPage() {
           </Button>
         </form>
       ) : isFetching ? (
-        <EmptyState title="Opening claim…" />
+        <SkeletonContainer loading label="Opening claim" skeleton={<FieldClaimSkeleton />} />
       ) : (
         <EmptyState
           title="This claim is no longer awaiting submission"

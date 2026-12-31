@@ -5,6 +5,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader } from "@/components/rcm/app-shell";
 import { Chip, DataTable, Pager, errMsg, fmtDate, td, tr } from "@/components/rcm/claims-ui";
+import { Bone, SkeletonContainer } from "@/components/rcm/skeletons/skeleton-container";
+import { WorkQueueSkeleton } from "@/components/rcm/skeletons/work-queue-skeleton";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -53,8 +55,10 @@ function WorkQueue() {
   const view = VIEWS.some((v) => v.key === search.view) ? search.view! : "mine";
   const page = Math.max(1, Math.floor(search.page ?? 1));
   const [sel, setSel] = useState<string[]>([]);
-  const { data, isFetching, error } = useQuery({ ...tasksQuery({ view, page }), placeholderData: (p) => p });
+  const { data, isFetching, isPlaceholderData, error } = useQuery({ ...tasksQuery({ view, page }), placeholderData: (p) => p });
   const rows = data?.rows ?? [];
+  // An empty previous view must not read as "Nothing here" while the next one loads.
+  const loading = !error && (!data || (isPlaceholderData && rows.length === 0));
   const now = Date.now();
 
   return (
@@ -64,14 +68,14 @@ function WorkQueue() {
         {VIEWS.map((v) => (
           <button key={v.key} onClick={() => { void navigate({ search: { view: v.key, page: 1 } }); setSel([]); }}
             className={cn("rounded-md border px-2.5 py-1 text-[12px]", view === v.key ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:bg-muted")}>
-            {v.label}{v.count && data ? <span className="tnum ml-1 opacity-75">{data.counts[v.count]}</span> : null}
+            {v.label}{v.count ? <span className="tnum ml-1 inline-block min-w-[2ch] text-center opacity-75">{data ? data.counts[v.count] : <Bone className="h-2.5 w-[2ch]" />}</span> : null}
           </button>
         ))}
-        <span className="tnum ml-2 self-center text-[12px] text-muted-foreground">{isFetching ? "Loading…" : `${data?.total ?? 0} tasks`}</span>
+        <span className="tnum ml-2 self-center text-[12px] text-muted-foreground">{loading ? <Bone className="h-3 w-12" /> : isFetching ? "Updating…" : `${data?.total ?? 0} tasks`}</span>
       </div>
       {sel.length ? <BulkBar ids={sel} onDone={() => setSel([])} /> : null}
       {error ? <EmptyState title="Could not load the work queue" description={(error as Error).message} /> :
-        rows.length === 0 ? <EmptyState title="Nothing here" description="No tasks in this view. Tasks appear when patients are discharged or claims need follow-up." /> : (
+        <SkeletonContainer loading={loading} label="Loading tasks" skeleton={<WorkQueueSkeleton />}>{rows.length === 0 ? <EmptyState title="Nothing here" description="No tasks in this view. Tasks appear when patients are discharged or claims need follow-up." /> : (
           <DataTable head={[
             <Checkbox key="a" checked={sel.length === rows.length} onCheckedChange={(v) => setSel(v ? rows.map((r) => r.id) : [])} aria-label="Select all" />,
             "Task", "Claim", "Hospital", "At stake", "Due", "Priority", "Status", "Owner",
@@ -93,7 +97,7 @@ function WorkQueue() {
               );
             })}
           </DataTable>
-        )}
+        )}</SkeletonContainer>}
       <Pager page={page} total={data?.total ?? 0} pageSize={data?.pageSize ?? 25} onPage={(p) => { void navigate({ search: { view, page: p } }); setSel([]); }} />
     </div>
   );

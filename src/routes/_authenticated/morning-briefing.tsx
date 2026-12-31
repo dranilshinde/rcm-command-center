@@ -4,6 +4,8 @@ import { useState } from "react";
 import { Copy, Printer, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState, PageHeader, StatCard } from "@/components/rcm/app-shell";
+import { SkeletonContainer } from "@/components/rcm/skeletons/skeleton-container";
+import { MorningBriefingSkeleton } from "@/components/rcm/skeletons/morning-briefing-skeleton";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DIGEST_RULES, digestHtml, digestSubject, digestText, type DigestSection } from "@/lib/daily-digest";
@@ -63,8 +65,7 @@ function MorningBriefing() {
       </div>
       {!hospitalId && <EmptyState title="No hospital available" description="Your account is not linked to a hospital yet." />}
       {error && <div role="alert"><EmptyState title="Briefing unavailable" description={error instanceof Error ? error.message : "Please try again."} /></div>}
-      {hospitalId && !data && !error && <EmptyState title="Preparing today's briefing…" />}
-      {data && !error && (
+      {hospitalId && !error && <SkeletonContainer loading={!data} label="Preparing today's briefing" skeleton={<MorningBriefingSkeleton hospital={hospitals.find((h) => h.id === hospitalId)?.name ?? ""} />}>{data && (
         <article className="space-y-6">
           <div className="border-b pb-3">
             <p className="text-xs font-semibold uppercase text-primary">RCM Buddy / Morning briefing</p>
@@ -86,7 +87,7 @@ function MorningBriefing() {
           {data.digest.sections.map((s) => <Section key={s.key} s={s} />)}
           <p className="text-xs text-muted-foreground">Red alert means pending more than {DIGEST_RULES.agedDays} days, or {inr(DIGEST_RULES.highValue)} or more pending over {DIGEST_RULES.highValueDays} days. Patient names and clinical details are left out so the briefing is safe to forward.</p>
         </article>
-      )}
+      )}</SkeletonContainer>}
     </div>
   );
 }

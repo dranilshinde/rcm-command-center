@@ -1,18 +1,20 @@
 import { READINESS_WARN_BELOW } from "@/lib/rcm-definitions";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/rcm/app-shell";
 import { Chip, ReadinessBadge, errMsg, fmtDate, todayIso } from "@/components/rcm/claims-ui";
+import { ClaimDetailSkeleton } from "@/components/rcm/skeletons/claim-detail-skeleton";
+import { SkeletonContainer } from "@/components/rcm/skeletons/skeleton-container";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { addClaimNote, assignClaims, recordPayment, runClaimAction, updateClaimDetails } from "@/lib/claims.functions";
+import { addClaimNote, assignClaims, getClaimDetail, recordPayment, runClaimAction, updateClaimDetails } from "@/lib/claims.functions";
 import { ACTIONS, CLAIM_STATUS_LABEL, QUERY_CATEGORIES, inr, type ClaimAction } from "@/lib/claims-domain";
 import { LogFollowupDialog, OUTCOME_LABEL } from "@/components/rcm/followup-dialog";
 import { assigneesQuery, claimDetailQuery } from "@/lib/claims-queries";
@@ -25,7 +27,8 @@ import { cycleLabel, cycleRisk, isRepeat, queryCountdown } from "@/lib/query-esc
 import { SubmissionProofs } from "@/components/rcm/submission-proofs";
 
 export const Route = createFileRoute("/_authenticated/claims/$claimId")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(claimDetailQuery(params.claimId)),
+  // Not awaited: the page opens at once on its skeleton while the claim loads.
+  loader: ({ context, params }) => { void context.queryClient.prefetchQuery(claimDetailQuery(params.claimId)); },
   head: () => ({
     meta: [
       { title: "Claim detail — RCM Buddy" },
@@ -47,7 +50,16 @@ function invalidate(qc: ReturnType<typeof useQueryClient>, id: string) {
 
 function ClaimPage() {
   const { claimId } = Route.useParams();
-  const { data } = useSuspenseQuery(claimDetailQuery(claimId));
+  const { data, error } = useQuery({ ...claimDetailQuery(claimId), retry: 1 });
+  if (error && !data) return <div role="alert" className="p-6 text-sm">{errMsg(error)}</div>;
+  return (
+    <SkeletonContainer key={claimId} loading={!data} label="Opening claim" skeleton={<ClaimDetailSkeleton />}>
+      {data && <ClaimView data={data} />}
+    </SkeletonContainer>
+  );
+}
+
+function ClaimView({ data }: { data: Awaited<ReturnType<typeof getClaimDetail>> }) {
   const c = data.claim;
   const a = c.admissions ?? {};
   const schemeGate = submissionGate(c.scheme_checklist, `${a.insurers?.name ?? ""} ${a.tpas?.name ?? ""}`);
